@@ -19,8 +19,9 @@
   `delta_x`/`delta_y` for SMOOTH events, so UP/DOWN/LEFT/RIGHT now send -1/+1 (GDK sign: up and left negative), and
   SMOOTH deltas are summed until a whole notch. Measured before the fix: 606 Scroll calls over the bus, all delta 0.
 - Renamed with `provides`/`conflicts`/`replaces=(snixembed)` because `[extra]` sits above `[nemesis_repo]` in
-  pacman.conf and would shadow a same-named package. ATT, the ohmychadwm install scripts and the ISO lists keep
-  asking for `snixembed`; the next `pacman -Syu` on a Kiro system swaps in the patched build. Classified `local`.
+  pacman.conf and would shadow a same-named package. `replaces=` does NOT migrate installed systems either: pacman
+  stops at the first repo with the same name (`extra/snixembed`) and never sees it (checked on hq). Users get it by
+  name: ATT and the kiro-iso-next edition blocks now ask for `snixembed-kiro`. Classified `local`.
   Drop it once a fixed upstream release reaches extra (upstream ticket: https://todo.sr.ht/~steef/snixembed/19).
 - Recipe dir `chwd/` removed, its `local` class and pin note dropped from `packages.conf`, and `chwd` taken out of
   the `pacman` soname trigger in `tools/rebuild-triggers.conf` (`libpamac-aur` and `pamac-aur` stay).

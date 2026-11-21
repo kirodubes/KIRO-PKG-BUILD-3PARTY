@@ -8,7 +8,7 @@ arch=(x86_64)
 license=(ISC)
 provides=(snixembed)
 conflicts=(snixembed)
-# extra sits above nemesis_repo, so a same-named package would be shadowed; replaces swaps it on -Syu
+# extra sits above nemesis_repo, so a same-named package would be shadowed; installs ask for snixembed-kiro by name
 replaces=(snixembed)
 depends=(
   gdk-pixbuf2
