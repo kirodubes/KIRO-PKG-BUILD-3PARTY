@@ -1,0 +1,51 @@
+diff --git a/src/proxyicon.vala b/src/proxyicon.vala
+index 790dd92..ed1a780 100644
+--- a/src/proxyicon.vala
++++ b/src/proxyicon.vala
+@@ -5,6 +5,8 @@ class ProxyIcon : Object {
+     // TODO: maybe replace with bool/enum if the proxy already caches pixmaps?
+     IconPixmap[] pixmaps = null;
+     DbusmenuGtk.Menu menu;
++    double smooth_dy = 0.0;
++    double smooth_dx = 0.0;
+ 
+     public ProxyIcon(string name, string object) throws IOError {
+         init.begin(name, object);
+@@ -52,15 +54,33 @@ class ProxyIcon : Object {
+     bool on_scroll(Gdk.EventScroll event) {
+         switch(event.direction) {
+             case Gdk.ScrollDirection.SMOOTH:
+-                 // It seems that we can safely ignore this
++                 /* Smooth devices report fractional deltas, so accumulate until
++                  * a whole notch is reached and forward that integer. */
++                 smooth_dy += event.delta_y;
++                 smooth_dx += event.delta_x;
++                 if (smooth_dy >= 1.0 || smooth_dy <= -1.0) {
++                     item.scroll((int)smooth_dy, "vertical");
++                     smooth_dy = 0.0;
++                 }
++                 if (smooth_dx >= 1.0 || smooth_dx <= -1.0) {
++                     item.scroll((int)smooth_dx, "horizontal");
++                     smooth_dx = 0.0;
++                 }
+                  break;
+-            case Gdk.ScrollDirection.DOWN:
++            /* GDK fills delta_x/delta_y for SMOOTH events only; on a discrete
++             * event they are 0.0, so forwarding them sent Scroll(0). Send one
++             * notch instead, using GDK's sign convention (up/left negative). */
+             case Gdk.ScrollDirection.UP:
+-                 item.scroll((int)event.delta_y, "vertical");
++                 item.scroll(-1, "vertical");
++                 break;
++            case Gdk.ScrollDirection.DOWN:
++                 item.scroll(1, "vertical");
+                  break;
+             case Gdk.ScrollDirection.LEFT:
++                 item.scroll(-1, "horizontal");
++                 break;
+             case Gdk.ScrollDirection.RIGHT:
+-                 item.scroll((int)event.delta_x, "horizontal");
++                 item.scroll(1, "horizontal");
+                  break;
+             default: stderr.printf("unsupported scrolling event\n");
+                  break;

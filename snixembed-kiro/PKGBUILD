@@ -1,0 +1,54 @@
+pkgname=snixembed-kiro
+_pkgname=snixembed
+pkgver=0.3.3
+pkgrel=1
+pkgdesc="proxy StatusNotifierItems as XEmbedded systemtray-spec icons (Kiro: scroll wheel fix)"
+url="https://git.sr.ht/~steef/snixembed"
+arch=(x86_64)
+license=(ISC)
+provides=(snixembed)
+conflicts=(snixembed)
+# extra sits above nemesis_repo, so a same-named package would be shadowed; replaces swaps it on -Syu
+replaces=(snixembed)
+depends=(
+  gdk-pixbuf2
+  glib2
+  glibc
+  gtk3
+  libdbusmenu-gtk3
+)
+makedepends=(
+  git
+  vala
+)
+source=(
+  "${_pkgname}::git+https://git.sr.ht/~steef/snixembed#tag=${pkgver}"
+  avoid-massive-overlinking-by-using-gcc.patch
+  scroll-forward-notch.patch
+)
+b2sums=('52d6990c0c57e67ad0a07f7ef725b185bd0de969210c077659779bdef82b800bc5c582b530dfe9f3be2d8d76697c3f020a4d436364f89feee56010a966e9e2d5'
+        'b872b06388dedfe78fb1569b8ebf9e9d830873b9066592a085d687ab0d32cec65d2bd61df84cc63035e42a7be25f84bc64c418a6024d5c95c84089b66b3fe196'
+        '2bf32f9493e95102c2eaa4d2670316e68bb313668993e6835b1305ab2fc64f8c26a9d31f73cf5692657d7efa342a8c620ddf070264e0d30b78e23421b7c12350')
+
+prepare() {
+	cd ${_pkgname}
+  # makefile: respect LDFLAGS
+  git cherry-pick -n 1803c381b2a34a14ed36e28f886e6f17e7e68ba9
+  # Handle non-standard icon sizes and resizing
+  git cherry-pick -n 135406b7e698b8ae36eb7521953891b4def95a83
+  patch -Np1 < ../avoid-massive-overlinking-by-using-gcc.patch
+  # discrete wheel events forwarded Scroll(0); upstream ticket pending
+  patch -Np1 < ../scroll-forward-notch.patch
+}
+
+build() {
+	cd ${_pkgname}
+	make
+}
+
+package() {
+	cd ${_pkgname}
+	make DESTDIR="${pkgdir}" install
+  install -Dm 644 README.md -t "${pkgdir}/usr/share/doc/${_pkgname}"
+  install -Dm 644 LICENSE -t "${pkgdir}/usr/share/licenses/${pkgname}"
+}

@@ -3,6 +3,10 @@
 ## 2026.11.21
 
 ### What Changed
+- **New package `snixembed-kiro`: the scroll wheel works on the volctl tray icon again.** volctl 1.x (rebuilt
+  2026-11-20) only offers an SNI icon, so on dwm-style XEmbed trays it goes through snixembed. Stock snixembed 0.3.3
+  forwards `Scroll(0)` for every wheel click, so volctl never changes the volume. The patched build sends one notch
+  per click and adds up smooth-scroll deltas for touchpads.
 - **chwd retired.** The Kiro ISO stopped shipping it on 2026-11-03, when `kiro-hwd` (Kiro's own NVIDIA picker, which
   mirrors only chwd's PCI ID lists) replaced it in the installer. The patched 1.23.0 build had no users left, and it
   could never move up: upstream 1.24.0 through 1.25.0 still link `chwd-kernel` against
@@ -10,12 +14,22 @@
   convertible chassis type 31) went with it; the second is upstream since 86a0dbd anyway.
 
 ### Technical Details
+- `snixembed-kiro/` is Arch's `extra/snixembed` 0.3.3-2 recipe (tag 0.3.3, the two upstream cherry-picks and the
+  overlinking patch) plus `scroll-forward-notch.patch` for `src/proxyicon.vala` `on_scroll()`. GDK only fills
+  `delta_x`/`delta_y` for SMOOTH events, so UP/DOWN/LEFT/RIGHT now send -1/+1 (GDK sign: up and left negative), and
+  SMOOTH deltas are summed until a whole notch. Measured before the fix: 606 Scroll calls over the bus, all delta 0.
+- Renamed with `provides`/`conflicts`/`replaces=(snixembed)` because `[extra]` sits above `[nemesis_repo]` in
+  pacman.conf and would shadow a same-named package. ATT, the ohmychadwm install scripts and the ISO lists keep
+  asking for `snixembed`; the next `pacman -Syu` on a Kiro system swaps in the patched build. Classified `local`.
+  Drop it once a fixed upstream release reaches extra (upstream report: todo.sr.ht/~steef/snixembed).
 - Recipe dir `chwd/` removed, its `local` class and pin note dropped from `packages.conf`, and `chwd` taken out of
   the `pacman` soname trigger in `tools/rebuild-triggers.conf` (`libpamac-aur` and `pamac-aur` stay).
 - `chwd-1.23.0-2` removed from nemesis_repo the same day. Installed systems that have it keep it; the `[cachyos]`
   repo still carries upstream chwd for anyone who wants it.
 
 ### Files Modified
+- `snixembed-kiro/` (new: `PKGBUILD`, `build.sh`, `avoid-massive-overlinking-by-using-gcc.patch`,
+  `scroll-forward-notch.patch`)
 - `chwd/` (removed)
 - `packages.conf`
 - `tools/rebuild-triggers.conf`
