@@ -21,7 +21,7 @@
 - Renamed with `provides`/`conflicts`/`replaces=(snixembed)` because `[extra]` sits above `[nemesis_repo]` in
   pacman.conf and would shadow a same-named package. ATT, the ohmychadwm install scripts and the ISO lists keep
   asking for `snixembed`; the next `pacman -Syu` on a Kiro system swaps in the patched build. Classified `local`.
-  Drop it once a fixed upstream release reaches extra (upstream report: todo.sr.ht/~steef/snixembed).
+  Drop it once a fixed upstream release reaches extra (upstream ticket: https://todo.sr.ht/~steef/snixembed/19).
 - Recipe dir `chwd/` removed, its `local` class and pin note dropped from `packages.conf`, and `chwd` taken out of
   the `pacman` soname trigger in `tools/rebuild-triggers.conf` (`libpamac-aur` and `pamac-aur` stay).
 - `chwd-1.23.0-2` removed from nemesis_repo the same day. Installed systems that have it keep it; the `[cachyos]`

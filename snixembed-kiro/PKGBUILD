@@ -37,7 +37,7 @@ prepare() {
   # Handle non-standard icon sizes and resizing
   git cherry-pick -n 135406b7e698b8ae36eb7521953891b4def95a83
   patch -Np1 < ../avoid-massive-overlinking-by-using-gcc.patch
-  # discrete wheel events forwarded Scroll(0); upstream ticket pending
+  # discrete wheel events forwarded Scroll(0); https://todo.sr.ht/~steef/snixembed/19
   patch -Np1 < ../scroll-forward-notch.patch
 }
 
