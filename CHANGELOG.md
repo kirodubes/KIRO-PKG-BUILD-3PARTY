@@ -17,6 +17,8 @@
   `cmake --build --target cachyos-pi-scan` is built; the package installs `/usr/bin/cachyos-pi-scan` + LICENSE.
   Runtime: qt6-base + elfutils (900 KB binary, `ldd`: Qt6Core, libdw/libelf).
 - `conflicts=cachyos-packageinstaller` — CachyOS's GUI package ships the same `/usr/bin` path.
+- Licences: the scanner is GPL-3.0-or-later; backward-cpp, fmt and spdlog (MIT) are compiled in, so the package
+  also installs upstream's `THIRD-PARTY.md` (their notices) next to the GPL text, and `license=` lists both.
 - Trial-built outside the chroot (24 s) and run on three fixture PKGBUILDs: clean → exit 0, unverified source +
   `systemctl enable` → exit 1 (warnings), `curl | bash` + `~/.ssh` → exit 2 (danger).
 - `bash 1-build-all-packages.sh --check`: `REBUILD NEEDED (<none>-<none> → 2.0.1-1)`. **Not built yet**

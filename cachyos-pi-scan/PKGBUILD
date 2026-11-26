@@ -13,7 +13,7 @@ pkgrel=1
 pkgdesc="Lists the lines of an AUR PKGBUILD worth a closer look (CachyOS Package Installer's scanner)"
 arch=('x86_64')
 url="https://github.com/CachyOS/packageinstaller"
-license=('GPL-3.0-or-later')
+license=('GPL-3.0-or-later' 'MIT')
 depends=('qt6-base' 'elfutils' 'gcc-libs' 'glibc')
 makedepends=('git' 'cmake' 'ninja' 'qt6-declarative' 'qt6-tools' 'appstream-qt' 'pacman')
 provides=('cachyos-pi-scan')
@@ -32,4 +32,6 @@ build() {
 package() {
 	install -Dm755 build/cachyos-pi-scan "${pkgdir}/usr/bin/cachyos-pi-scan"
 	install -Dm644 "${srcdir}/${pkgname}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+	# MIT notices of the libraries compiled in (backward-cpp, fmt, spdlog)
+	install -Dm644 "${srcdir}/${pkgname}/THIRD-PARTY.md" "${pkgdir}/usr/share/licenses/${pkgname}/THIRD-PARTY.md"
 }
