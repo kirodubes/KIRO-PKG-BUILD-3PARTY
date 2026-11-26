@@ -1,0 +1,35 @@
+# Maintainer: Erik Dubois <erik.dubois@gmail.com>
+# Kiro-local recipe (not on the AUR). Builds ONLY the `cachyos-pi-scan` command from CachyOS's
+# Package Installer: a read-only scan of an AUR PKGBUILD and its scripts that lists the lines worth
+# a look (download-and-run, reading ~/.ssh, unverified sources, …). Kiro's `kiro-aur-check` runs it
+# from paru's PreBuildCommand. The rules are CachyOS's own work — credit to them; we only package it.
+# Upstream's CMake configures the whole GUI app, so makedepends is large and CPM downloads fmt, spdlog,
+# rapidyaml and backward-cpp while building (the chroot has network). At runtime only Qt6 Core is needed.
+# Update: bump pkgver and _commit to a new upstream tag (`git rev-list -n1 vX.Y.Z`).
+pkgname=cachyos-pi-scan
+pkgver=2.0.1
+_commit=c372755b9f5b8c243c38b1b41d6735be1223aed9   # tag v2.0.1
+pkgrel=1
+pkgdesc="Lists the lines of an AUR PKGBUILD worth a closer look (CachyOS Package Installer's scanner)"
+arch=('x86_64')
+url="https://github.com/CachyOS/packageinstaller"
+license=('GPL-3.0-or-later')
+depends=('qt6-base' 'elfutils' 'gcc-libs' 'glibc')
+makedepends=('git' 'cmake' 'ninja' 'qt6-declarative' 'qt6-tools' 'appstream-qt' 'pacman')
+provides=('cachyos-pi-scan')
+conflicts=('cachyos-packageinstaller')   # it ships the same /usr/bin/cachyos-pi-scan
+source=("${pkgname}::git+${url}.git#commit=${_commit}")
+sha256sums=('SKIP')
+
+build() {
+	cmake -S "${srcdir}/${pkgname}" -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DBUILD_TESTING=OFF
+	cmake --build build --target cachyos-pi-scan
+}
+
+package() {
+	install -Dm755 build/cachyos-pi-scan "${pkgdir}/usr/bin/cachyos-pi-scan"
+	install -Dm644 "${srcdir}/${pkgname}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

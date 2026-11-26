@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026.11.26
+
+### What Changed
+- **New package `cachyos-pi-scan`** (class `local`): the scan command of CachyOS's Package Installer, on its own. It
+  reads an AUR PKGBUILD and its scripts (never runs them) and lists the lines worth a look: download-and-run, reading
+  `~/.ssh` or browser data, unverified sources, `systemctl enable` in an install script, and more. Kiro's coming
+  `kiro-aur-check` (kiro-system-files) runs it from paru's `PreBuildCommand`, so paru shows these lines before it
+  builds an AUR package. The rules are CachyOS's work (GPL-3); we only package the command.
+
+### Technical Details
+- **Why `local`:** not on the AUR, built from upstream source (`github.com/CachyOS/packageinstaller`) pinned to the
+  v2.0.1 tag commit `c372755`; upstream-versioned, so pkgver + `_commit` are bumped by hand on a new tag.
+- Upstream's CMake configures the whole GUI app, so `makedepends` carries qt6-declarative, qt6-tools, appstream-qt
+  and pacman, and CPM downloads fmt/spdlog/rapidyaml/backward-cpp during the build. Only
+  `cmake --build --target cachyos-pi-scan` is built; the package installs `/usr/bin/cachyos-pi-scan` + LICENSE.
+  Runtime: qt6-base + elfutils (900 KB binary, `ldd`: Qt6Core, libdw/libelf).
+- `conflicts=cachyos-packageinstaller` — CachyOS's GUI package ships the same `/usr/bin` path.
+- Trial-built outside the chroot (24 s) and run on three fixture PKGBUILDs: clean → exit 0, unverified source +
+  `systemctl enable` → exit 1 (warnings), `curl | bash` + `~/.ssh` → exit 2 (danger).
+- `bash 1-build-all-packages.sh --check`: `REBUILD NEEDED (<none>-<none> → 2.0.1-1)`. **Not built yet**
+  (makechrootpkg needs interactive sudo); `.build-state` to be committed with that build. No older artifact in
+  nemesis_repo.
+
+### Files Modified
+- `cachyos-pi-scan/PKGBUILD`, `cachyos-pi-scan/build.sh` (new), `packages.conf`
+
 ## 2026.11.21
 
 ### What Changed
