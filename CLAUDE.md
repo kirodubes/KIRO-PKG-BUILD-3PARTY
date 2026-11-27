@@ -29,7 +29,7 @@ Every package dir must be classified, or the sync aborts. The class decides what
 | `aur-vcs`   | **upstream git HEAD moved** (`git ls-remote`) — the AUR pkgver is frozen for VCS packages and tells you nothing |
 | `local`     | local `pkgver`/`pkgrel` changed (not on the AUR) |
 
-`gnome-bluetooth` is `aur-fixed` despite a `git+` source because it pins `#commit=$_commit`.
+A `git+` source pinned to `#commit=$_commit` is `aur-fixed`, not `aur-vcs` (gnome-bluetooth was the example until it left for chaotic-aur, 2026-11-27).
 
 ## Per-package build flow (`build.sh`)
 

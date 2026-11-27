@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026.11.27
+
+### What Changed
+- **blueberry and gnome-bluetooth removed:** chaotic-aur accepted #4638 and builds both, at the same versions as ours
+  (1.4.8-2 and 3.34.5+r16+g61cfff1c-3). Kiro ships chaotic-aur enabled, so users get them from there and we no longer
+  rebuild them.
+
+### Technical Details
+- gnome-bluetooth was only vendored because blueberry's `depends=(gnome-bluetooth)` had no other provider; chaotic-aur
+  now ships both, so the pair leaves together. The blueberry/gnome-bluetooth notes in `packages.conf` (build order,
+  chroot resolution) went with them; the `#commit=` → `aur-fixed` rule stays in `CLAUDE.md` as a generic line.
+- nemesis_repo dropped the built packages the same day (482 → 480).
+
+### Files Modified
+- `blueberry/`, `gnome-bluetooth/` (removed)
+- `packages.conf`
+- `README.md`
+- `CLAUDE.md`
+
 ## 2026.11.26
 
 ### What Changed
