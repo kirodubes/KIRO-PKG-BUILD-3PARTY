@@ -13,6 +13,10 @@
 - **rebuild-watch: three more triggers and a "removed" alert.** An audit of which compiled nemesis_repo packages link
   unwatched Arch libraries added `fcft` and `libinput` (kiro-dwl) and `hunspell` (qt5-virtualkeyboard). A trigger
   that Arch drops from core and extra now raises one alert instead of a log line nobody reads.
+- **wlroots0.18 restored.** dc4c505 (2026-11-17) removed it as "only used by sway-scroll", but kiro-dwl depends on it
+  (dwl 0.7 pins wlroots-0.18) and Arch dropped it in September, so kiro-dwl could not be installed. Recipe, werror
+  patch, `packages.conf` class/note and its `libdisplay-info` / `libliftoff` triggers are back; `.build-state` left
+  out so the next `build.sh` builds it.
 
 ### Technical Details
 - The removed alert records `removed` as the trigger's fingerprint in `seen`, so it fires once; tested on a scratch
