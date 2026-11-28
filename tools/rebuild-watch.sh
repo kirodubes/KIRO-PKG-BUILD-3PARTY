@@ -205,8 +205,15 @@ check_triggers() {
         trigger="$(trim "$trigger")" mode="$(trim "$mode")" rebuild="$(trim "$rebuild")" hint="$(trim "$hint")"
         old_line="$(grep -m1 -P "^\Q${trigger}\E\t" "$SEEN" 2>/dev/null || true)"
         if ! info="$(pkg_info "$trigger")"; then
-            log_warn "${trigger} not found in core or extra -- check rebuild-triggers.conf"
-            [[ -n "$old_line" ]] && echo "$old_line" >>"$tmp"
+            # Seen before and now gone: Arch dropped it (wlroots0.18, 2026-09). Alert once, then remember it as removed.
+            if [[ -n "$old_line" ]] && ! $first_run && [[ "$(cut -f2 <<<"$old_line")" != "removed" ]]; then
+                old_ver="$(cut -f3 <<<"$old_line")"
+                create_alert "$trigger" "$old_ver" "removed" "$rebuild" "$hint" "dropped from core and extra"
+                printf '%s\t%s\t%s\n' "$trigger" "removed" "$old_ver" >>"$tmp"
+            else
+                log_warn "${trigger} not found in core or extra -- check rebuild-triggers.conf"
+                [[ -n "$old_line" ]] && echo "$old_line" >>"$tmp"
+            fi
             continue
         fi
         ver="$(info_field Version "$info")"

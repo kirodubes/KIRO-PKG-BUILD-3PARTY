@@ -78,7 +78,8 @@ same body with different variables at the top: change both.
 `~/.config/systemd/user/`) emails Erik and shows a notification with a **Seen** button when Arch updates a
 package that breaks one we built. It nags 1 min after login and every 30 min until Seen. Triggers are data in
 `tools/rebuild-triggers.conf` (`trigger | version|minor|soname | rebuild | what to do`): when a new package links
-against an Arch library that bumps sonames (or is a Hyprland plugin), add its trigger line there. State:
+against an Arch library that bumps sonames (or is a Hyprland plugin), add its trigger line there. A trigger seen
+before that disappears from core and extra (Arch dropped it, like wlroots0.18) raises one `removed` alert. State:
 `~/.local/state/kiro-rebuild-watch/`; mail settings: `~/.config/kiro-rebuild-watch/mail.conf` (local only).
 It also checks `tools/upstream-watch.conf` (`name | kind | source | rebuild | what to do`): kind `release` alerts
 when a vendored project's latest GitHub release differs from the `tag:` in that repo's `UPSTREAM` file (impasto);

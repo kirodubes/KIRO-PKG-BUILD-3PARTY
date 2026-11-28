@@ -10,8 +10,13 @@
   Hyprland commit, so a library bump with the same Hyprland slipped past it. It now also fires on aquamarine,
   hyprutils, hyprgraphics, hyprcursor and hyprlang, and rebuilds when their major.minor differs from the build.
 - **rebuild-watch** alerts on those five libraries too.
+- **rebuild-watch: three more triggers and a "removed" alert.** An audit of which compiled nemesis_repo packages link
+  unwatched Arch libraries added `fcft` and `libinput` (kiro-dwl) and `hunspell` (qt5-virtualkeyboard). A trigger
+  that Arch drops from core and extra now raises one alert instead of a log line nobody reads.
 
 ### Technical Details
+- The removed alert records `removed` as the trigger's fingerprint in `seen`, so it fires once; tested on a scratch
+  copy of the state (first run: one alert, second run: none).
 - Hyprland's `PluginAPI.hpp` checks `<commit>_aq_<x.y>_hu_<x.y>_hg_<x.y>_hc_<x.y>_hlg_<x.y>`, computed at runtime, so the
   string cannot be grepped from the `.so`. `package()` writes the libraries' major.minor (from `pacman -Q`) to
   `/usr/src/<pkgname>/.built-against`; the rebuild script compares that with the installed ones and rewrites it
@@ -24,7 +29,7 @@
 - `hyprglass/PKGBUILD`, `hyprglass/90-hyprglass-rebuild.hook`, `hyprglass/hyprglass-rebuild.sh`
 - `hypr-dynamic-cursors/PKGBUILD`, `hypr-dynamic-cursors/90-hypr-dynamic-cursors-rebuild.hook`,
   `hypr-dynamic-cursors/hypr-dynamic-cursors-rebuild.sh`
-- `tools/rebuild-triggers.conf`
+- `tools/rebuild-triggers.conf`, `tools/rebuild-watch.sh`
 - `CLAUDE.md`
 
 ## 2026.11.27
@@ -107,7 +112,7 @@
   `scroll-forward-notch.patch`)
 - `chwd/` (removed)
 - `packages.conf`
-- `tools/rebuild-triggers.conf`
+- `tools/rebuild-triggers.conf`, `tools/rebuild-watch.sh`
 - `CHANGELOG.md`
 
 ## 2026.11.20
@@ -125,7 +130,7 @@
 ### Files Modified
 - `python-pywal16/`, `patches/python-pywal16/` (removed)
 - `packages.conf`
-- `tools/rebuild-triggers.conf`
+- `tools/rebuild-triggers.conf`, `tools/rebuild-watch.sh`
 - `CLAUDE.md`
 
 ## 2026.11.18
@@ -149,7 +154,7 @@
   `pacman-hook-kernel-install/` (removed)
 - `packages.conf`
 - `README.md`
-- `tools/rebuild-triggers.conf`
+- `tools/rebuild-triggers.conf`, `tools/rebuild-watch.sh`
 
 ## 2026.11.17
 
@@ -174,7 +179,7 @@
 - `hyprglass/PKGBUILD`
 - `sway-scroll/` (removed)
 - `packages.conf`
-- `tools/rebuild-triggers.conf`
+- `tools/rebuild-triggers.conf`, `tools/rebuild-watch.sh`
 - `wlroots0.18/`, `patches/wlroots0.18/` (removed)
 - `CLAUDE.md`
 
