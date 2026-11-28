@@ -34,6 +34,7 @@
 - `hypr-dynamic-cursors/PKGBUILD`, `hypr-dynamic-cursors/90-hypr-dynamic-cursors-rebuild.hook`,
   `hypr-dynamic-cursors/hypr-dynamic-cursors-rebuild.sh`
 - `tools/rebuild-triggers.conf`, `tools/rebuild-watch.sh`
+- `wlroots0.18/`, `patches/wlroots0.18/` (restored), `packages.conf`
 - `CLAUDE.md`
 
 ## 2026.11.27
