@@ -112,7 +112,7 @@
   `scroll-forward-notch.patch`)
 - `chwd/` (removed)
 - `packages.conf`
-- `tools/rebuild-triggers.conf`, `tools/rebuild-watch.sh`
+- `tools/rebuild-triggers.conf`
 - `CHANGELOG.md`
 
 ## 2026.11.20
