@@ -66,6 +66,8 @@ pkgrel 5) differs from what is installed, the script compiles the shipped source
 the result (stripped) over the `.so`; log in `/var/log/kiro-hyprland-plugins/`. It always exits 0. This only covers
 the days between an Arch Hyprland update and our rebuild, and only while the pinned `_commit` still compiles
 against the new Hyprland. **Our rebuild stays mandatory**: for the ISO, and for a bump that needs a new `_commit`.
+Running a `*-rebuild.sh` by hand on a test box with an older package writes an unowned `.built-against`: remove
+it before installing the new package, or pacman stops with "exists in filesystem" (riker, 2026-11-28).
 After an on-box rebuild `pacman -Qkk` reports the `.so` as modified until the next package update; that is expected.
 Editing a `*-rebuild.sh` or `.hook` means updating its `sha256sums` line in the PKGBUILD. The two scripts are the
 same body with different variables at the top: change both.
