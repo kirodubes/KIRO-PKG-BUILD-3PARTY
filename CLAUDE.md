@@ -51,12 +51,18 @@ update: set each `_commit` to the pin its upstream `hyprpm.toml` lists for the n
 --version` shows it), bump `pkgver`/`pkgrel` (a rebuild at the same version is skipped and never reaches installed
 systems), and rebuild both with `flow-hyprland-plugins` (`~/.bin`, hand-written: builds both, then pushes this repo
 and nemesis_repo once). Until then Hyprland refuses the old `.so` and
-kiro-hyprland-impasto runs without glass and shake-to-find (no crash).
+kiro-hyprland-impasto runs without glass and shake-to-find (no crash, but two black error bars at login).
+Hyprland also refuses a plugin built against another **major.minor of its libraries** (aquamarine, hyprutils,
+hyprgraphics, hyprcursor, hyprlang: `PluginAPI.hpp` builds `<commit>_aq_<x.y>_hu_..._hg_..._hc_..._hlg_...`),
+with the same Hyprland: hyprgraphics 0.6 → 0.7 did this on 2026-11-28. Then only bump `pkgrel` of both
+(the `_commit` stays) and run the flow; `tools/rebuild-triggers.conf` watches those five too.
 
 **On-box rebuild hook (since pkgrel 4, 2026-11-11).** Each plugin package also ships its source in
-`/usr/src/<pkgname>/`, a pacman hook (`90-<pkgname>-rebuild.hook`, fires on install/upgrade of `hyprland` or of the
-plugin) and `/usr/share/libalpm/scripts/<pkgname>-rebuild`. When the installed `.so` does not hold the commit from
-`/usr/include/hyprland/src/version.h`, the script compiles the shipped source as `nobody` in a temp dir and installs
+`/usr/src/<pkgname>/`, a pacman hook (`90-<pkgname>-rebuild.hook`, fires on install/upgrade of `hyprland`, its five
+libraries above, or the plugin) and `/usr/share/libalpm/scripts/<pkgname>-rebuild`. When the installed `.so` does not
+hold the commit from `/usr/include/hyprland/src/version.h`, or `/usr/src/<pkgname>/.built-against` (the libraries'
+major.minor, written by `package()` and after each on-box rebuild; since hyprglass 1.2.0-2 / hypr-dynamic-cursors
+pkgrel 5) differs from what is installed, the script compiles the shipped source as `nobody` in a temp dir and installs
 the result (stripped) over the `.so`; log in `/var/log/kiro-hyprland-plugins/`. It always exits 0. This only covers
 the days between an Arch Hyprland update and our rebuild, and only while the pinned `_commit` still compiles
 against the new Hyprland. **Our rebuild stays mandatory**: for the ISO, and for a bump that needs a new `_commit`.

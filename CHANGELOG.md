@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026.11.28
+
+### What Changed
+- **Hyprland plugins rebuilt for hyprgraphics 0.7** (hyprglass 1.2.0-2, hypr-dynamic-cursors pkgrel 5). After
+  Arch's hyprgraphics 0.6 → 0.7 update, kiro-hyprland-impasto showed two black error bars at login: dynamic-cursors
+  "version mismatch", hyprglass "libhyprgraphics.so.5: cannot open shared object file". Seen on riker.
+- **The on-box rebuild hook now also catches library updates.** It fired only on `hyprland` and only checked the
+  Hyprland commit, so a library bump with the same Hyprland slipped past it. It now also fires on aquamarine,
+  hyprutils, hyprgraphics, hyprcursor and hyprlang, and rebuilds when their major.minor differs from the build.
+- **rebuild-watch** alerts on those five libraries too.
+
+### Technical Details
+- Hyprland's `PluginAPI.hpp` checks `<commit>_aq_<x.y>_hu_<x.y>_hg_<x.y>_hc_<x.y>_hlg_<x.y>`, computed at runtime, so the
+  string cannot be grepped from the `.so`. `package()` writes the libraries' major.minor (from `pacman -Q`) to
+  `/usr/src/<pkgname>/.built-against`; the rebuild script compares that with the installed ones and rewrites it
+  after a successful rebuild. A package without the file (older pkgrel) gets rebuilt once.
+- Tested on riker (Impasto SSD): both scripts rebuilt the plugins, a second run was silent, and `hyprctl plugin load`
+  loaded both into the running Hyprland 0.57.2.
+- `_commit` unchanged (same Hyprland 0.57.2); hook/script `sha256sums` updated.
+
+### Files Modified
+- `hyprglass/PKGBUILD`, `hyprglass/90-hyprglass-rebuild.hook`, `hyprglass/hyprglass-rebuild.sh`
+- `hypr-dynamic-cursors/PKGBUILD`, `hypr-dynamic-cursors/90-hypr-dynamic-cursors-rebuild.hook`,
+  `hypr-dynamic-cursors/hypr-dynamic-cursors-rebuild.sh`
+- `tools/rebuild-triggers.conf`
+- `CLAUDE.md`
+
 ## 2026.11.27
 
 ### What Changed

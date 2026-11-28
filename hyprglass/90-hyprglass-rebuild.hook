@@ -4,6 +4,11 @@ Operation = Install
 Operation = Upgrade
 Target = hyprland
 Target = hyprglass
+Target = aquamarine
+Target = hyprutils
+Target = hyprgraphics
+Target = hyprcursor
+Target = hyprlang
 
 [Action]
 Description = Checking hyprglass against the installed Hyprland...

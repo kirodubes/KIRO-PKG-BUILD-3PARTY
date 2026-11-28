@@ -8,7 +8,8 @@ pkgver=1.2.0
 _commit=56714382e7ee6a46826bc8586f6d68b662c60c8a   # hyprpm.toml pin for Hyprland 0.57.2
 # Since 1.1.1-4: ships its source and a pacman hook that rebuilds the plugin on the user's system
 # when Hyprland is updated before this package is (see CLAUDE.md, Hyprland plugins)
-pkgrel=1
+# pkgrel 2: rebuilt for hyprgraphics 0.7; the hook now also fires on Hyprland's libraries
+pkgrel=2
 pkgdesc="Liquid-glass effect plugin for Hyprland (used by kiro-hyprland-impasto)"
 arch=('x86_64')
 url="https://github.com/hyprnux/hyprglass"
@@ -19,8 +20,8 @@ source=("${pkgname}::git+${url}.git#commit=${_commit}"
         "90-hyprglass-rebuild.hook"
         "hyprglass-rebuild.sh")
 sha256sums=('SKIP'
-            '238c51db97219a894e545aa2fa322b3f0ea063b19fc41cf4969f5391eeb194e3'
-            '3fb41ce7e252fca0441b37acfb31420e2f1a6dbd7d69a0515136f6d373388423')
+            'da944a51a36ec3412f72c54269272598d1116505de90f58f470bca874be46b56'
+            'fb85030cbae6634e401b1874a7dd62cd5b019453effd575e8459b644bf9bdc27')
 
 build() {
 	cd "${srcdir}/${pkgname}"
@@ -35,6 +36,9 @@ package() {
 	# For the pacman hook: the source it compiles when Hyprland moves ahead of this package.
 	install -d "${pkgdir}/usr/src/${pkgname}"
 	git archive HEAD | tar -x -C "${pkgdir}/usr/src/${pkgname}"
+	# The libraries this build used (major.minor): the hook rebuilds when one of them moves on.
+	pacman -Q aquamarine hyprutils hyprgraphics hyprcursor hyprlang \
+		| awk '{ split($2, v, "."); print $1, v[1] "." v[2] }' >"${pkgdir}/usr/src/${pkgname}/.built-against"
 	install -Dm644 "${srcdir}/90-hyprglass-rebuild.hook" -t "${pkgdir}/usr/share/libalpm/hooks"
 	install -Dm755 "${srcdir}/hyprglass-rebuild.sh" "${pkgdir}/usr/share/libalpm/scripts/${pkgname}-rebuild"
 	sed -i "s/@PKGVER@/${pkgver}/" "${pkgdir}/usr/share/libalpm/scripts/${pkgname}-rebuild"
