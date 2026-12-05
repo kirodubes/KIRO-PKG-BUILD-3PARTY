@@ -1,5 +1,38 @@
 # Changelog
 
+## 2026.12.05
+
+### What Changed
+
+- **New package `volctl-kiro`: volctl no longer crashes and drops its tray icon.** volctl 1.0.1 (chaotic-aur) died
+  every day or so on the main dev machine, which emptied the volume icon from the bar. A gdb run caught the crash:
+  SIGSEGV in libpulse's `pa_command_stream_suspended`, jumping into freed memory. Same bug as upstream
+  [buzz/volctl#98](https://github.com/buzz/volctl/issues/98) ("volctl dies when the display is powered off": HDMI
+  audio gets suspended). The patched build fixes it.
+
+### Technical Details
+
+- Cause: `Pulse::remove_stream` (`src/pulse/mod.rs`) cleared only the read callback of a peak-monitor stream, released
+  the threaded-mainloop lock and only then dropped the stream. libpulse-binding's `Stream::drop` frees the callback
+  closures without unsetting them in C, while the C `pa_stream` stays alive until the server confirms the
+  disconnect, so a SUSPENDED event in that window called a freed closure. Dropping outside the lock also raced the
+  pulse thread (second crash form: `Assertion 'e->mainloop->n_enabled_defer_events > 0' failed`).
+- Fix (`fix-stream-removal-use-after-free.patch`): take the lock first, remove the entry, clear both the read and the
+  suspended callback, disconnect, drop the stream, then unlock.
+- Test: six loops of `paplay --volume=0` with random timeouts (sink inputs come and go) plus `pactl suspend-sink`
+  toggles on the default sink. Stock 1.0.1 died in 1 s, 15 s and 8 s; the patched build survived 3 × 180 s.
+- `local` class: hand-authored PKGBUILD from the AUR one plus the patch; pkgver bumped by hand. provides/conflicts
+  `volctl`; `replaces=(volctl)` fires because nemesis_repo sits above chaotic-aur (unlike `snixembed-kiro` behind
+  extra). No orphan artifact: volctl left nemesis_repo on 2026-11-27.
+- Build pending: `--check` reports `volctl-kiro: REBUILD NEEDED (version <none>-<none> → 1.0.1-1)`;
+  `.build-state` gets committed with that build.
+
+### Files Modified
+
+- `volctl-kiro/PKGBUILD`, `volctl-kiro/build.sh`, `volctl-kiro/fix-stream-removal-use-after-free.patch` (new)
+- `packages.conf`
+- `CHANGELOG.md`
+
 ## 2026.11.28
 
 ### What Changed

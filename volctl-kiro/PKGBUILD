@@ -1,0 +1,46 @@
+pkgname=volctl-kiro
+_pkgname=volctl
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Per-application volume control for GNU/Linux desktops (Kiro: stream removal crash fix)"
+arch=(x86_64)
+url="https://buzz.github.io/volctl/"
+license=(GPL-3.0-or-later)
+provides=(volctl)
+conflicts=(volctl)
+# volctl lives in chaotic-aur, below nemesis_repo, so this replaces= does fire on -Syu
+replaces=(volctl)
+makedepends=(cargo)
+depends=(gtk4 gtk4-layer-shell glib2 cairo libpulse)
+optdepends=("pavucontrol: mixer support"
+            "snixembed-kiro: tray icon on XEmbed trays (dwm family, qtile)")
+options=(!emptydirs)
+source=("${_pkgname}-${pkgver}.tar.gz::https://github.com/buzz/volctl/archive/refs/tags/v${pkgver}.tar.gz"
+        fix-stream-removal-use-after-free.patch)
+b2sums=('0059c330de313750fa4a828ae80ecbb12f895c68b3965520d886b201c1e4fef853a60ad2edfe5416ff1c21a66670a25103afbf757b67e142612167dbf13962e8'
+        'f31cf7c8ba27e3222851f605b036b39a80fe01cf62cdbf4f592f8e955eea1866b486179e30a52de056c2242038897621a9af918bce6df1d1f8dd424afb29c507')
+
+prepare() {
+  export RUSTUP_TOOLCHAIN=stable
+  cd "${_pkgname}-${pkgver}"
+  # remove_stream dropped monitor streams unlocked with the suspended callback still set: SIGSEGV in
+  # pa_command_stream_suspended when PipeWire suspends a device (buzz/volctl#98)
+  patch -Np1 < ../fix-stream-removal-use-after-free.patch
+  cargo fetch --locked --target "${CARGO_BUILD_TARGET:-host-tuple}"
+}
+
+build() {
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cd "${_pkgname}-${pkgver}"
+  cargo build --frozen --release
+}
+
+package() {
+  local src="${srcdir}/${_pkgname}-${pkgver}"
+  install -Dm0755 "${src}/target/release/${_pkgname}" "${pkgdir}/usr/bin/${_pkgname}"
+  install -Dm644 "${src}/data/apps.${_pkgname}.gschema.xml" \
+    "${pkgdir}/usr/share/glib-2.0/schemas/apps.${_pkgname}.gschema.xml"
+  install -Dm644 "${src}/data/${_pkgname}.desktop" "${pkgdir}/usr/share/applications/${_pkgname}.desktop"
+  install -Dm644 "${src}/LICENSE.txt" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

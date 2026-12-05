@@ -1,0 +1,54 @@
+diff --git a/src/pulse/mod.rs b/src/pulse/mod.rs
+index e4e659e..e789e1d 100644
+--- a/src/pulse/mod.rs
++++ b/src/pulse/mod.rs
+@@ -467,28 +467,33 @@ impl Pulse {
+     }
+ 
+     fn remove_stream(&mut self, t: StreamType, index: u32) {
+-        let stream_opt = match t {
+-            StreamType::Sink => self.sinks.get_mut(&index),
+-            StreamType::SinkInput => self.sink_inputs.get_mut(&index),
+-        };
++        // Hold the lock for the whole removal, drop included: the pulse thread runs the
++        // monitor callbacks under this lock, and dropping the Stream frees their closures.
++        let mut mainloop = self.mainloop.borrow_mut();
++        mainloop.lock();
+ 
+-        if let Some(stream) = stream_opt {
+-            let mut monitor = stream.monitor.borrow_mut();
+-            let mut mainloop = self.mainloop.borrow_mut();
+-            mainloop.lock();
++        let removed = match t {
++            StreamType::Sink => self.sinks.remove(&index),
++            StreamType::SinkInput => self.sink_inputs.remove(&index),
++        };
+ 
+-            if monitor.get_state().is_good() {
++        if let Some(stream) = removed {
++            {
++                let mut monitor = stream.monitor.borrow_mut();
++                // Unset every callback before the drop. The C pa_stream lives on until the
++                // server confirms the disconnect, and Stream::drop frees the closures without
++                // unsetting them, so a SUSPENDED event in that window jumped into freed memory.
++                // Clearing the read callback also breaks its Rc cycle, even on a failed stream.
+                 monitor.set_read_callback(None);
+-                let _ = monitor.disconnect();
++                monitor.set_suspended_callback(None);
++                if monitor.get_state().is_good() {
++                    let _ = monitor.disconnect();
++                }
+             }
+-
+-            mainloop.unlock();
++            drop(stream);
+         }
+ 
+-        match t {
+-            StreamType::Sink => self.sinks.remove(&index),
+-            StreamType::SinkInput => self.sink_inputs.remove(&index),
+-        };
++        mainloop.unlock();
+     }
+ 
+     fn update_peak(&mut self, t: StreamType, index: u32, peak: u32, now: u64) {
