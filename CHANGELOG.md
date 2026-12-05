@@ -24,8 +24,8 @@
 - `local` class: hand-authored PKGBUILD from the AUR one plus the patch; pkgver bumped by hand. provides/conflicts
   `volctl`; `replaces=(volctl)` fires because nemesis_repo sits above chaotic-aur (unlike `snixembed-kiro` behind
   extra). No orphan artifact: volctl left nemesis_repo on 2026-11-27.
-- Build pending: `--check` reports `volctl-kiro: REBUILD NEEDED (version <none>-<none> → 1.0.1-1)`;
-  `.build-state` gets committed with that build.
+- Built (`volctl-kiro-1.0.1-1-x86_64.pkg.tar.zst` in nemesis_repo), `.build-state` committed, installed on the
+  main dev machine, where it replaced chaotic-aur volctl.
 
 ### Files Modified
 
