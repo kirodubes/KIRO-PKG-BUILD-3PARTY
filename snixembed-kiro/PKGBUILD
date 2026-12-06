@@ -1,8 +1,8 @@
 pkgname=snixembed-kiro
 _pkgname=snixembed
 pkgver=0.3.3
-pkgrel=1
-pkgdesc="proxy StatusNotifierItems as XEmbedded systemtray-spec icons (Kiro: scroll wheel fix)"
+pkgrel=2
+pkgdesc="proxy StatusNotifierItems as XEmbedded systemtray-spec icons (Kiro: scroll wheel + white symbolic icons)"
 url="https://git.sr.ht/~steef/snixembed"
 arch=(x86_64)
 license=(ISC)
@@ -16,6 +16,7 @@ depends=(
   glibc
   gtk3
   libdbusmenu-gtk3
+  libx11
 )
 makedepends=(
   git
@@ -25,10 +26,12 @@ source=(
   "${_pkgname}::git+https://git.sr.ht/~steef/snixembed#tag=${pkgver}"
   avoid-massive-overlinking-by-using-gcc.patch
   scroll-forward-notch.patch
+  symbolic-icons-white-without-tray-colors.patch
 )
 b2sums=('52d6990c0c57e67ad0a07f7ef725b185bd0de969210c077659779bdef82b800bc5c582b530dfe9f3be2d8d76697c3f020a4d436364f89feee56010a966e9e2d5'
         'b872b06388dedfe78fb1569b8ebf9e9d830873b9066592a085d687ab0d32cec65d2bd61df84cc63035e42a7be25f84bc64c418a6024d5c95c84089b66b3fe196'
-        '2bf32f9493e95102c2eaa4d2670316e68bb313668993e6835b1305ab2fc64f8c26a9d31f73cf5692657d7efa342a8c620ddf070264e0d30b78e23421b7c12350')
+        '2bf32f9493e95102c2eaa4d2670316e68bb313668993e6835b1305ab2fc64f8c26a9d31f73cf5692657d7efa342a8c620ddf070264e0d30b78e23421b7c12350'
+        '5fb627094e65c4409d376641c22e03b9acf6f902c56ed51ade0a6bb4b44419f585f558be69dfa0e3648ba835039c5f93f1550608d983bf26b46e8acdb7f4e697')
 
 prepare() {
 	cd ${_pkgname}
@@ -39,6 +42,8 @@ prepare() {
   patch -Np1 < ../avoid-massive-overlinking-by-using-gcc.patch
   # discrete wheel events forwarded Scroll(0); https://todo.sr.ht/~steef/snixembed/19
   patch -Np1 < ../scroll-forward-notch.patch
+  # symbolic icons were black (invisible) in trays without _NET_SYSTEM_TRAY_COLORS (awesome)
+  patch -Np1 < ../symbolic-icons-white-without-tray-colors.patch
 }
 
 build() {

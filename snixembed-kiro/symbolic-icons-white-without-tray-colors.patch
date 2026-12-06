@@ -1,0 +1,98 @@
+diff --git a/makefile b/makefile
+index d0be1f2..5a3a3a0 100644
+--- a/makefile
++++ b/makefile
+@@ -1,5 +1,5 @@
+-PKG = gtk+-3.0 gio-2.0 Dbusmenu-0.4 DbusmenuGtk3-0.4
+-CPKG = dbusmenu-gtk3-0.4
++PKG = gtk+-3.0 gdk-x11-3.0 x11 gio-2.0 Dbusmenu-0.4 DbusmenuGtk3-0.4
++CPKG = dbusmenu-gtk3-0.4 x11
+ SRC = $(wildcard src/*.vala) version.vala
+ OBJ = $(patsubst %.vala,%.o,$(SRC))
+ 
+diff --git a/src/proxyicon.vala b/src/proxyicon.vala
+index ed1a780..037f89f 100644
+--- a/src/proxyicon.vala
++++ b/src/proxyicon.vala
+@@ -7,6 +7,8 @@ class ProxyIcon : Object {
+     DbusmenuGtk.Menu menu;
+     double smooth_dy = 0.0;
+     double smooth_dx = 0.0;
++    // a -symbolic icon drawn by us in white, because the tray sets no colours (see tray_sets_colors)
++    string? symbolic_name = null;
+ 
+     public ProxyIcon(string name, string object) throws IOError {
+         init.begin(name, object);
+@@ -35,7 +37,12 @@ class ProxyIcon : Object {
+         icon.activate.connect(() => item.activate(0, 0)); // TODO: consider smarter coordinate hints
+         icon.button_press_event.connect(on_button_press);
+         icon.scroll_event.connect(on_scroll);
+-        icon.size_changed.connect(set_icon_pixmap);
++        icon.size_changed.connect((size) => {
++            if (symbolic_name != null) {
++                return set_symbolic_white(symbolic_name);
++            }
++            return set_icon_pixmap();
++        });
+     }
+ 
+     bool on_button_press(Gdk.EventButton event) {
+@@ -119,6 +126,14 @@ class ProxyIcon : Object {
+                 theme.set_search_path(paths);
+             }
+ 
++            symbolic_name = null;
++            if (name.has_suffix("-symbolic") && theme.has_icon(name) && !tray_sets_colors()) {
++                symbolic_name = name;
++                if (!set_symbolic_white(name)) {
++                    set_icon_name(name);
++                }
++                return;
++            }
+             set_icon_name(name);
+             if (theme.has_icon(name)) {
+                 return;
+@@ -133,6 +148,43 @@ class ProxyIcon : Object {
+         icon.set_from_icon_name(name);
+     }
+ 
++    /* GTK colours a symbolic tray icon with the tray's _NET_SYSTEM_TRAY_COLORS and
++     * falls back to black when the tray sets none (awesome, qtile's Systray), which
++     * is invisible on a dark bar. Trays that set colours keep their own. */
++    bool tray_sets_colors() {
++        var gdisplay = icon.screen.get_display() as Gdk.X11.Display;
++        if (gdisplay == null) return true;
++        unowned X.Display xdisplay = gdisplay.get_xdisplay();
++        var selection = xdisplay.intern_atom("_NET_SYSTEM_TRAY_S%d".printf(icon.screen.get_number()), false);
++        var owner = xdisplay.get_selection_owner(selection);
++        if (owner == 0) return true;
++        X.Atom type;
++        int format;
++        ulong items, after;
++        void* data;
++        var colors = xdisplay.intern_atom("_NET_SYSTEM_TRAY_COLORS", false);
++        xdisplay.get_window_property(owner, colors, 0, 12, false, X.ANY_PROPERTY_TYPE,
++                                     out type, out format, out items, out after, out data);
++        if (data != null) X.free(data);
++        return items > 0;
++    }
++
++    bool set_symbolic_white(string name) {
++        var size = icon.get_size() > 0 ? icon.get_size() : 16;
++        var theme = Gtk.IconTheme.get_for_screen(icon.screen);
++        var info = theme.lookup_icon(name, size, Gtk.IconLookupFlags.FORCE_SIZE);
++        if (info == null) return false;
++        Gdk.RGBA white = { 1.0, 1.0, 1.0, 1.0 };
++        try {
++            bool was_symbolic;
++            icon.set_from_pixbuf(info.load_symbolic(white, null, null, null, out was_symbolic));
++            return true;
++        } catch (Error e) {
++            stderr.printf("symbolic icon %s: %s\n", name, e.message);
++            return false;
++        }
++    }
++
+     IconPixmap? choose_best_pixmap() {
+         if (pixmaps == null || pixmaps.length == 0) return null;
+         if (icon.get_size() <= 0) return pixmaps[0];

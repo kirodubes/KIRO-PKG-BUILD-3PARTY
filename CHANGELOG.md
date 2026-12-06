@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026.12.06
+
+### What Changed
+
+- **snixembed-kiro 0.3.3-2: the volume icon shows in awesome's tray.** volctl sends a `-symbolic` icon; GTK colours
+  those with the tray's `_NET_SYSTEM_TRAY_COLORS` and falls back to black when the tray sets none. awesome's systray
+  sets none, so the speaker was black on the black bar (riker test, 2026-12-06). snixembed now draws a symbolic icon
+  white itself when the tray sets no colours; trays that set colours keep theirs.
+
+### Technical Details
+
+- New `symbolic-icons-white-without-tray-colors.patch` (proxyicon.vala + makefile): reads the tray manager's
+  `_NET_SYSTEM_TRAY_COLORS` (owner of `_NET_SYSTEM_TRAY_S<n>`) with Xlib; if empty, `Gtk.IconInfo.load_symbolic` in
+  white and `set_from_pixbuf`, redone on `size_changed` so a re-dock after an awesome restart stays white. Adds
+  `gdk-x11-3.0` + `x11` to the Vala/C packages and `libx11` to depends.
+- Tested live on riker before packaging: awesome tray white at login and after `awesome.restart()`.
+
+### Files Modified
+
+- `snixembed-kiro/PKGBUILD`, `snixembed-kiro/symbolic-icons-white-without-tray-colors.patch`, `packages.conf`
+
 ## 2026.12.05
 
 ### What Changed
