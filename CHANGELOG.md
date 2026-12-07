@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026.12.07
+
+### What Changed
+
+- **hyprglass 1.2.0-3 and hypr-dynamic-cursors pkgrel 6: rebuilt for hyprgraphics 0.8.** Arch moved hyprgraphics
+  0.7 → 0.8 and rebuilt Hyprland 0.57.2 against it (0.57.2-3). Hyprland refuses a plugin built against another
+  major.minor of its libraries, so both plugins need a rebuild.
+
+### Technical Details
+
+- Only `pkgrel` is bumped. Hyprland is still 0.57.2, so both `_commit` pins stay. Flagged by `tools/rebuild-watch.sh`.
+
+### Files Modified
+
+- `hyprglass/PKGBUILD`
+- `hypr-dynamic-cursors/PKGBUILD`
+- `CHANGELOG.md`
+
 ## 2026.12.06
 
 ### What Changed

@@ -9,7 +9,7 @@ _commit=56714382e7ee6a46826bc8586f6d68b662c60c8a   # hyprpm.toml pin for Hyprlan
 # Since 1.1.1-4: ships its source and a pacman hook that rebuilds the plugin on the user's system
 # when Hyprland is updated before this package is (see CLAUDE.md, Hyprland plugins)
 # pkgrel 2: rebuilt for hyprgraphics 0.7; the hook now also fires on Hyprland's libraries
-pkgrel=2
+pkgrel=3
 pkgdesc="Liquid-glass effect plugin for Hyprland (used by kiro-hyprland-impasto)"
 arch=('x86_64')
 url="https://github.com/hyprnux/hyprglass"

@@ -9,7 +9,7 @@ _commit=2a8d0b7   # main HEAD 2026-10-05; hyprpm.toml has no 0.57.x pin yet
 # pkgrel 4: ships its source and a pacman hook that rebuilds the plugin on the user's system
 # when Hyprland is updated before this package is (see CLAUDE.md, Hyprland plugins)
 # pkgrel 5: rebuilt for hyprgraphics 0.7; the hook now also fires on Hyprland's libraries
-pkgrel=5
+pkgrel=6
 pkgdesc="Hyprland plugin: shake the pointer to find it (used by kiro-hyprland-impasto)"
 arch=('x86_64')
 url="https://github.com/VirtCode/hypr-dynamic-cursors"
