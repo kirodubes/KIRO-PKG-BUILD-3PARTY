@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026.12.14
+
+### What Changed
+
+- **hyprglass 1.3.0-1: upstream v1.3.0.** Adds adaptive contrast, which keeps text readable over the glass. It is
+  off by default (`adaptive_contrast = 0.0`), so kiro-hyprland-impasto looks the same until a config turns it on.
+
+### Technical Details
+
+- `_commit` moves to `11c0dd6`, the commit upstream's `hyprpm.toml` now pins to Hyprland 0.57.2 (v1.3.0).
+  The Makefile adds two new sources (`SurfaceContrast.cpp`, `ContrastMeter.cpp`) and needs no new dependencies.
+  hypr-dynamic-cursors is unchanged, so `flow-hyprland-plugins` skips it.
+
+### Files Modified
+
+- `hyprglass/PKGBUILD`
+- `CHANGELOG.md`
+
 ## 2026.12.07
 
 ### What Changed
