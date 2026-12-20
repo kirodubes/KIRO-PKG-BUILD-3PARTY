@@ -1,0 +1,16 @@
+Subject: [PATCH] Kiro: pkgrel 2, rebuild against libdisplay-info 0.4 (.so=4)
+
+Arch moved libdisplay-info 0.3.0 -> 0.4.0 (soname 3 -> 4) on 2026-12-20.
+0.18.3-1 links .so=3, so it can no longer be installed and kiro-dwl
+cannot resolve its dependencies. A rebuild at the same version would keep
+the filename and never reach installed systems, hence the pkgrel bump.
+Raise pkgrel again on the next soname rebuild (libliftoff, libdisplay-info).
+
+Local Kiro delta, not upstream AUR.
+---
+diff --git a/PKGBUILD b/PKGBUILD
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -9,1 +9,1 @@
+-pkgrel=1
++pkgrel=2

@@ -3,11 +3,17 @@
 ## 2026.12.20
 
 ### What Changed
+- `wlroots0.18` 0.18.3-2: rebuilt against libdisplay-info 0.4 (soname 3 -> 4). 0.18.3-1 could no longer be
+  installed, so kiro-dwl failed with "Could not resolve all dependencies" in the chroot.
 - `velocitty-kiro` 1.1.3-1: on Velocitty 1.1.3, with the patch ready to offer upstream.
 - New `velocitty-kiro` (1.1.2-1): Mint's terminal Velocitty with a "Background Opacity" setting, so the
   terminal of KiroTux Cinnamon can be see-through (Erik). The text stays solid.
 
 ### Technical Details
+- wlroots0.18 is `aur-fixed`, so the pkgrel bump is a Kiro patch, `patches/wlroots0.18/0002-kiro-rebuild-libdisplay-info-0.4.patch`,
+  re-applied on every sync. A rebuild at 0.18.3-1 kept the filename: installed systems and the chroot (which pulls
+  wlroots0.18 from the published nemesis_repo) never saw it. The rebuild-watch text for libdisplay-info and libliftoff
+  now says to raise pkgrel and publish nemesis_repo before flow-kiro-dwl.
 - Arch extra/velocitty 1.1.2 PKGBUILD + `background-opacity.patch` (5 files, ~25 lines): gsettings key
   `org.x.velocitty background-opacity` (0.3-1.0, default 1.0) and a row in Preferences > Appearance > Palette.
   Below 1.0 only the VTE terminal draws its background, with alpha; the window, scroller, toolbarview and tabview
@@ -23,6 +29,7 @@
 
 ### Files Modified
 - `velocitty-kiro/{PKGBUILD,build.sh,background-opacity.patch,.build-state}`, `packages.conf`
+- `wlroots0.18/{PKGBUILD,.build-state}`, `patches/wlroots0.18/0002-kiro-rebuild-libdisplay-info-0.4.patch`, `tools/rebuild-triggers.conf`
 
 ## 2026.12.14
 
