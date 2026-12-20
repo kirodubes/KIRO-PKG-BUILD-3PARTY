@@ -3,6 +3,7 @@
 ## 2026.12.20
 
 ### What Changed
+- `velocitty-kiro` 1.1.3-1: on Velocitty 1.1.3, with the patch ready to offer upstream.
 - New `velocitty-kiro` (1.1.2-1): Mint's terminal Velocitty with a "Background Opacity" setting, so the
   terminal of KiroTux Cinnamon can be see-through (Erik). The text stays solid.
 
@@ -16,6 +17,9 @@
 - 1.1.2-2: one layer paints the see-through background, the window (with the opacity, the terminal's padding
   included); the terminal and the layers between draw none. 1.1.2-1 left the padding fully clear: a bright frame
   of wallpaper between the title bar and the text (Erik on picard, real hardware, X11).
+- 1.1.3-1: rebased on Velocitty 1.1.3 (upstream only added translations; Arch extra is at 1.1.3 too, so 1.1.2
+  was behind it). The patch is now the commit prepared as an upstream pull request to xapp-project/velocitty
+  (`git format-patch`, code comments reworded for upstream); no behaviour change from 1.1.2-2.
 
 ### Files Modified
 - `velocitty-kiro/{PKGBUILD,build.sh,background-opacity.patch,.build-state}`, `packages.conf`

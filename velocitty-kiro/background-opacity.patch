@@ -1,3 +1,21 @@
+From 15a6a095d78497fb2e041d1d012f0391a53570d6 Mon Sep 17 00:00:00 2001
+From: Erik Dubois <erik.dubois@gmail.com>
+Date: Sun, 20 Dec 2026 13:20:49 +0100
+Subject: [PATCH] Add a background opacity setting
+
+A new background-opacity key (0.3 to 1.0, default 1.0) with a spin row
+under Palette in Preferences. Below 1.0 the window paints the palette
+background with alpha and the terminal draws no background of its own,
+so the desktop shows through while the text stays opaque. At 1.0
+nothing changes.
+---
+ data/org.x.velocitty.gschema.xml |  6 ++++++
+ velocitty/application.py         |  4 ++--
+ velocitty/palette.py             | 19 +++++++++++++------
+ velocitty/preferences.py         |  3 +++
+ velocitty/tab.py                 |  6 +++++-
+ 5 files changed, 29 insertions(+), 9 deletions(-)
+
 diff --git a/data/org.x.velocitty.gschema.xml b/data/org.x.velocitty.gschema.xml
 index 49d5ec7..d31976c 100644
 --- a/data/org.x.velocitty.gschema.xml
@@ -38,7 +56,7 @@ index fca649e..280ba29 100644
              if isinstance(window, TermWindow):
                  window.apply_scheme()
 diff --git a/velocitty/palette.py b/velocitty/palette.py
-index 0b02d8a..60a0ea9 100644
+index 0b02d8a..3e150fd 100644
 --- a/velocitty/palette.py
 +++ b/velocitty/palette.py
 @@ -162,8 +162,8 @@ BASE_CSS = Template("""
@@ -52,14 +70,14 @@ index 0b02d8a..60a0ea9 100644
  window.terminal headerbar, window.terminal tabbar .box, window.terminal .search-bar,
  window.terminal revealer.top-bar > windowhandle { background-color: $tb; color: $tf; }
  window.terminal headerbar:backdrop, window.terminal tabbar .box:backdrop,
-@@ -242,15 +242,21 @@ window.terminal.bell headerbar, window.terminal.bell headerbar:backdrop {
+@@ -242,15 +242,22 @@ window.terminal.bell headerbar, window.terminal.bell headerbar:backdrop {
  SWATCH_CSS = Template(".custom-swatch.custom-$name, .color-bar.custom-$name { background-color: $color; }\n")
  
  
 -def build_css(p):
 -    """CSS for one scheme of a palette."""
 +def build_css(p, opacity=1.0):
-+    """CSS for one scheme of a palette; opacity is the terminal background's (the text stays solid)."""
++    """CSS for one scheme of a palette, with the terminal background at the given opacity (text stays opaque)."""
      titlebar, titlebar_text = p["Titlebar"], p["TitlebarText"]
      # The overview is a step away from the terminal background (lighter on dark
      # palettes, darker on light ones), so the thumbnails stand out against it.
@@ -67,8 +85,9 @@ index 0b02d8a..60a0ea9 100644
  
 -    css = BASE_CSS.substitute(bg=p["Background"], fg=p["Foreground"], tb=titlebar, tf=titlebar_text,
 -                              ov=overview)
-+    # see-through: one layer, the window, paints the background with alpha (the terminal's padding too); the
-+    # terminal itself (tab.apply_colors) and the layers between go clear, or their colours would stack
++    # Below full opacity only the window paints the background, with alpha (this covers the terminal's padding
++    # too). The terminal itself (see TermTab.apply_colors) and the layers in between stay transparent, otherwise
++    # their colors would stack and the result would be more opaque than the setting.
 +    see_through = opacity < 1.0
 +    css = BASE_CSS.substitute(bg=p["Background"], fg=p["Foreground"], tb=titlebar, tf=titlebar_text, ov=overview,
 +                              bga="alpha(%s, %.2f)" % (p["Background"], opacity) if see_through else p["Background"],
@@ -93,7 +112,7 @@ index 5b5baf3..af50205 100644
  
          group = Adw.PreferencesGroup(title=_("Text"))
 diff --git a/velocitty/tab.py b/velocitty/tab.py
-index 85f27bf..f63a5a3 100644
+index 85f27bf..f7f57a3 100644
 --- a/velocitty/tab.py
 +++ b/velocitty/tab.py
 @@ -190,7 +190,11 @@ class TermTab(Gtk.Overlay):
@@ -102,10 +121,13 @@ index 85f27bf..f63a5a3 100644
      def apply_colors(self, p):
 -        self.terminal.set_colors(rgba(p["Foreground"]), rgba(p["Background"]), terminal_colors(p))
 +        background = rgba(p["Background"])
-+        # see-through: the window paints the background (palette.build_css), the terminal draws none of its own
++        # Below full opacity the window paints the background (see palette.build_css), so the terminal draws none.
 +        if self.settings.get_double("background-opacity") < 1.0:
 +            background.alpha = 0.0
 +        self.terminal.set_colors(rgba(p["Foreground"]), background, terminal_colors(p))
  
      def current_directory(self):
          """The directory for a new tab opened from this one, or None.
+-- 
+2.56.1
+

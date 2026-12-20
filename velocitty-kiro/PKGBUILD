@@ -4,8 +4,8 @@
 # KiroTux Cinnamon's terminal must be transparent; stock Velocitty 1.1.2 has no such option).
 pkgname=velocitty-kiro
 _pkgname=velocitty
-pkgver=1.1.2
-pkgrel=2
+pkgver=1.1.3
+pkgrel=1
 pkgdesc='Terminal emulator for Linux desktops (Kiro: see-through background setting)'
 arch=(any)
 url='https://github.com/xapp-project/velocitty'
@@ -37,8 +37,8 @@ source=(
   "${_pkgname}::git+https://github.com/xapp-project/velocitty.git#tag=${pkgver}"
   background-opacity.patch
 )
-b2sums=('8d3828ab427871bf4c651225a757aa1d3d9c0ae84f5dc4d126f45f6b420c09c9e7ba49c2a9cbc5c01c39d5a5f594005e807b24ad2d1038824716c429bbb27a97'
-        'c3de6f7ad132283110177b94171f8b9edeb1278e1246cbcc380afb118c382cf2f9dde36b98ab1b4166a49321f25a390ef514c78e2ab53b26c17e90d75071e3cf')
+b2sums=('992280eea3367bde16f1c292860cf7c5b22841a2a93463904125074845f83e678e97cdbce8d3f4136f9f12ba6c48f059db93a4156b50367b143fe420ae7ec52e'
+        'd51f54f2cca29c0041a5f132d229285ee55b62fced2695ea10e760bdd335b4dcb45a18dc65d41df6232c56d48515befe772734b255f82ffc6fa7a8695a0ccab1')
 
 prepare() {
   cd ${_pkgname}
