@@ -38,7 +38,7 @@ index fca649e..280ba29 100644
              if isinstance(window, TermWindow):
                  window.apply_scheme()
 diff --git a/velocitty/palette.py b/velocitty/palette.py
-index 0b02d8a..ec5ca5f 100644
+index 0b02d8a..60a0ea9 100644
 --- a/velocitty/palette.py
 +++ b/velocitty/palette.py
 @@ -162,8 +162,8 @@ BASE_CSS = Template("""
@@ -48,11 +48,11 @@ index 0b02d8a..ec5ca5f 100644
 -window.terminal { background-color: $bg; }
 -.term-scroller { background-color: $bg; }
 +window.terminal { background-color: $bga; }
-+.term-scroller { background-color: $bga; }
++.term-scroller { background-color: $sbg; }
  window.terminal headerbar, window.terminal tabbar .box, window.terminal .search-bar,
  window.terminal revealer.top-bar > windowhandle { background-color: $tb; color: $tf; }
  window.terminal headerbar:backdrop, window.terminal tabbar .box:backdrop,
-@@ -242,15 +242,20 @@ window.terminal.bell headerbar, window.terminal.bell headerbar:backdrop {
+@@ -242,15 +242,21 @@ window.terminal.bell headerbar, window.terminal.bell headerbar:backdrop {
  SWATCH_CSS = Template(".custom-swatch.custom-$name, .color-bar.custom-$name { background-color: $color; }\n")
  
  
@@ -65,12 +65,14 @@ index 0b02d8a..ec5ca5f 100644
      # palettes, darker on light ones), so the thumbnails stand out against it.
      overview = "color-mix(in srgb, %s 90%%, %s)" % (p["Background"], p["Foreground"])
  
-+    # see-through: only the terminal draws its background, with alpha (tab.apply_colors); the layers behind it
-+    # go clear, or their colours would stack and the window would look solid again
-+    see_through = opacity < 1.0
-     css = BASE_CSS.substitute(bg=p["Background"], fg=p["Foreground"], tb=titlebar, tf=titlebar_text,
+-    css = BASE_CSS.substitute(bg=p["Background"], fg=p["Foreground"], tb=titlebar, tf=titlebar_text,
 -                              ov=overview)
-+                              ov=overview, bga="transparent" if see_through else p["Background"])
++    # see-through: one layer, the window, paints the background with alpha (the terminal's padding too); the
++    # terminal itself (tab.apply_colors) and the layers between go clear, or their colours would stack
++    see_through = opacity < 1.0
++    css = BASE_CSS.substitute(bg=p["Background"], fg=p["Foreground"], tb=titlebar, tf=titlebar_text, ov=overview,
++                              bga="alpha(%s, %.2f)" % (p["Background"], opacity) if see_through else p["Background"],
++                              sbg="transparent" if see_through else p["Background"])
 +    if see_through:
 +        css += "window.terminal toolbarview, window.terminal tabview { background-color: transparent; }\n"
      for name in CUSTOM_COLORS:
@@ -91,16 +93,18 @@ index 5b5baf3..af50205 100644
  
          group = Adw.PreferencesGroup(title=_("Text"))
 diff --git a/velocitty/tab.py b/velocitty/tab.py
-index 85f27bf..6d9f589 100644
+index 85f27bf..f63a5a3 100644
 --- a/velocitty/tab.py
 +++ b/velocitty/tab.py
-@@ -190,7 +190,9 @@ class TermTab(Gtk.Overlay):
+@@ -190,7 +190,11 @@ class TermTab(Gtk.Overlay):
              return "Monospace 11"
  
      def apply_colors(self, p):
 -        self.terminal.set_colors(rgba(p["Foreground"]), rgba(p["Background"]), terminal_colors(p))
 +        background = rgba(p["Background"])
-+        background.alpha = self.settings.get_double("background-opacity")
++        # see-through: the window paints the background (palette.build_css), the terminal draws none of its own
++        if self.settings.get_double("background-opacity") < 1.0:
++            background.alpha = 0.0
 +        self.terminal.set_colors(rgba(p["Foreground"]), background, terminal_colors(p))
  
      def current_directory(self):

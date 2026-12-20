@@ -13,6 +13,9 @@
   go clear (with all of them at the alpha, the layers stacked and looked solid). At 1.0 nothing changes.
 - `local` class in `packages.conf`; `provides`/`conflicts`/`replaces` velocitty, asked for by name (extra sits
   above nemesis_repo). Tested on a Cinnamon 6.8.5 VM: see-through at 0.85, live change to 1.0, the setting row.
+- 1.1.2-2: one layer paints the see-through background, the window (with the opacity, the terminal's padding
+  included); the terminal and the layers between draw none. 1.1.2-1 left the padding fully clear: a bright frame
+  of wallpaper between the title bar and the text (Erik on picard, real hardware, X11).
 
 ### Files Modified
 - `velocitty-kiro/{PKGBUILD,build.sh,background-opacity.patch,.build-state}`, `packages.conf`

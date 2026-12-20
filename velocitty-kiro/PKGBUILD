@@ -5,7 +5,7 @@
 pkgname=velocitty-kiro
 _pkgname=velocitty
 pkgver=1.1.2
-pkgrel=1
+pkgrel=2
 pkgdesc='Terminal emulator for Linux desktops (Kiro: see-through background setting)'
 arch=(any)
 url='https://github.com/xapp-project/velocitty'
@@ -38,7 +38,7 @@ source=(
   background-opacity.patch
 )
 b2sums=('8d3828ab427871bf4c651225a757aa1d3d9c0ae84f5dc4d126f45f6b420c09c9e7ba49c2a9cbc5c01c39d5a5f594005e807b24ad2d1038824716c429bbb27a97'
-        '65f01cc93032a25e1a2ae99d8fed868ef7d4054d374e95f4697964bcfb4560c4eaf59ce6f1fe7a95941997727e2e3f89abaa837af7dae97a02578b3ecfe5e362')
+        'c3de6f7ad132283110177b94171f8b9edeb1278e1246cbcc380afb118c382cf2f9dde36b98ab1b4166a49321f25a390ef514c78e2ab53b26c17e90d75071e3cf')
 
 prepare() {
   cd ${_pkgname}
