@@ -1,0 +1,107 @@
+diff --git a/data/org.x.velocitty.gschema.xml b/data/org.x.velocitty.gschema.xml
+index 49d5ec7..d31976c 100644
+--- a/data/org.x.velocitty.gschema.xml
++++ b/data/org.x.velocitty.gschema.xml
+@@ -104,6 +104,12 @@
+       <range min="5" max="200"/>
+       <summary>Default rows</summary>
+     </key>
++    <key name="background-opacity" type="d">
++      <default>1.0</default>
++      <range min="0.3" max="1.0"/>
++      <summary>Background opacity</summary>
++      <description>How solid the terminal background is: 1.0 is solid, lower lets the desktop show through. The text stays solid.</description>
++    </key>
+     <key name="zoom" type="d">
+       <default>1.0</default>
+       <range min="0.5" max="4.0"/>
+diff --git a/velocitty/application.py b/velocitty/application.py
+index fca649e..280ba29 100644
+--- a/velocitty/application.py
++++ b/velocitty/application.py
+@@ -112,7 +112,7 @@ class TermApp(Adw.Application):
+         self.apply_scheme()
+ 
+     def on_settings_changed(self, settings, key):
+-        if key in ("palette", "color-scheme"):
++        if key in ("palette", "color-scheme", "background-opacity"):
+             self.load_settings()
+         for window in self.get_windows():
+             if isinstance(window, TermWindow):
+@@ -122,7 +122,7 @@ class TermApp(Adw.Application):
+         return self.palette["Dark" if Adw.StyleManager.get_default().get_dark() else "Light"]
+ 
+     def apply_scheme(self):
+-        self.provider.load_from_string(build_css(self.scheme()))
++        self.provider.load_from_string(build_css(self.scheme(), self.settings.get_double("background-opacity")))
+         for window in self.get_windows():
+             if isinstance(window, TermWindow):
+                 window.apply_scheme()
+diff --git a/velocitty/palette.py b/velocitty/palette.py
+index 0b02d8a..ec5ca5f 100644
+--- a/velocitty/palette.py
++++ b/velocitty/palette.py
+@@ -162,8 +162,8 @@ BASE_CSS = Template("""
+    this named color on the tab itself, so it can only be set this way. It is only
+    used by the tab overview. */
+ @define-color thumbnail_bg_color alpha($fg, 0.12);
+-window.terminal { background-color: $bg; }
+-.term-scroller { background-color: $bg; }
++window.terminal { background-color: $bga; }
++.term-scroller { background-color: $bga; }
+ window.terminal headerbar, window.terminal tabbar .box, window.terminal .search-bar,
+ window.terminal revealer.top-bar > windowhandle { background-color: $tb; color: $tf; }
+ window.terminal headerbar:backdrop, window.terminal tabbar .box:backdrop,
+@@ -242,15 +242,20 @@ window.terminal.bell headerbar, window.terminal.bell headerbar:backdrop {
+ SWATCH_CSS = Template(".custom-swatch.custom-$name, .color-bar.custom-$name { background-color: $color; }\n")
+ 
+ 
+-def build_css(p):
+-    """CSS for one scheme of a palette."""
++def build_css(p, opacity=1.0):
++    """CSS for one scheme of a palette; opacity is the terminal background's (the text stays solid)."""
+     titlebar, titlebar_text = p["Titlebar"], p["TitlebarText"]
+     # The overview is a step away from the terminal background (lighter on dark
+     # palettes, darker on light ones), so the thumbnails stand out against it.
+     overview = "color-mix(in srgb, %s 90%%, %s)" % (p["Background"], p["Foreground"])
+ 
++    # see-through: only the terminal draws its background, with alpha (tab.apply_colors); the layers behind it
++    # go clear, or their colours would stack and the window would look solid again
++    see_through = opacity < 1.0
+     css = BASE_CSS.substitute(bg=p["Background"], fg=p["Foreground"], tb=titlebar, tf=titlebar_text,
+-                              ov=overview)
++                              ov=overview, bga="transparent" if see_through else p["Background"])
++    if see_through:
++        css += "window.terminal toolbarview, window.terminal tabview { background-color: transparent; }\n"
+     for name in CUSTOM_COLORS:
+         css += SWATCH_CSS.substitute(name=name, color=p[name.capitalize()])
+ 
+diff --git a/velocitty/preferences.py b/velocitty/preferences.py
+index 5b5baf3..af50205 100644
+--- a/velocitty/preferences.py
++++ b/velocitty/preferences.py
+@@ -102,6 +102,9 @@ class Preferences(Adw.Window):
+         
+         group = Adw.PreferencesGroup(title=_("Palette"))
+         group.add(self.palette_chooser(settings))
++        opacity = spin_double_row(settings, "background-opacity", _("Background Opacity"), 0.3, 1.0, 0.05)
++        opacity.set_digits(2)
++        group.add(opacity)
+         page.add(group)
+ 
+         group = Adw.PreferencesGroup(title=_("Text"))
+diff --git a/velocitty/tab.py b/velocitty/tab.py
+index 85f27bf..6d9f589 100644
+--- a/velocitty/tab.py
++++ b/velocitty/tab.py
+@@ -190,7 +190,9 @@ class TermTab(Gtk.Overlay):
+             return "Monospace 11"
+ 
+     def apply_colors(self, p):
+-        self.terminal.set_colors(rgba(p["Foreground"]), rgba(p["Background"]), terminal_colors(p))
++        background = rgba(p["Background"])
++        background.alpha = self.settings.get_double("background-opacity")
++        self.terminal.set_colors(rgba(p["Foreground"]), background, terminal_colors(p))
+ 
+     def current_directory(self):
+         """The directory for a new tab opened from this one, or None.

@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026.12.20
+
+### What Changed
+- New `velocitty-kiro` (1.1.2-1): Mint's terminal Velocitty with a "Background Opacity" setting, so the
+  terminal of KiroTux Cinnamon can be see-through (Erik). The text stays solid.
+
+### Technical Details
+- Arch extra/velocitty 1.1.2 PKGBUILD + `background-opacity.patch` (5 files, ~25 lines): gsettings key
+  `org.x.velocitty background-opacity` (0.3-1.0, default 1.0) and a row in Preferences > Appearance > Palette.
+  Below 1.0 only the VTE terminal draws its background, with alpha; the window, scroller, toolbarview and tabview
+  go clear (with all of them at the alpha, the layers stacked and looked solid). At 1.0 nothing changes.
+- `local` class in `packages.conf`; `provides`/`conflicts`/`replaces` velocitty, asked for by name (extra sits
+  above nemesis_repo). Tested on a Cinnamon 6.8.5 VM: see-through at 0.85, live change to 1.0, the setting row.
+
+### Files Modified
+- `velocitty-kiro/{PKGBUILD,build.sh,background-opacity.patch,.build-state}`, `packages.conf`
+
 ## 2026.12.14
 
 ### What Changed
