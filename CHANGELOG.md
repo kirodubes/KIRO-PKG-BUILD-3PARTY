@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026.12.23
+
+### What Changed
+- **`snixembed-kiro` and `volctl-kiro` are gone.** pasystray (Arch extra) is the volume icon of every Kiro X11 tiling WM
+  now. It needs no bridge, and snixembed crashed after some hours.
+
+### Technical Details
+- Removed from `packages.conf` and from nemesis_repo. Installed copies stay on existing systems and keep working.
+
+### Files Modified
+- `packages.conf`, `snixembed-kiro/`, `volctl-kiro/` (removed)
+
 ## 2026.12.20
 
 ### What Changed
