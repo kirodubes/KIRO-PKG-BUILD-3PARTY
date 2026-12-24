@@ -13,6 +13,8 @@
   stopped matching and nothing warned, so a KiroTux ISO build failed on 2026-12-24.
 - **caelestia-shell 2.5.0-2 and cachyos-pi-scan 2.0.1-2: ready for Arch dropping `gcc-libs`.** Arch removes that package with the next gcc
   release; after that, a package that depends on it can't be installed. Both now depend on `libgcc` and `libstdc++`.
+- **The rebuild watch alerts when Arch really removes `gcc-libs`.** Three chaotic-aur packages we use still depend on it:
+  python-materialyoucolor (Caelestia needs it), fastfetch-git and sddm-git.
 
 ### Technical Details
 - `tools/rebuild-watch.sh`: new mode `build` = `version` with the pkgrel; the hyprland line uses it. Tested on a copy: 0.57.2-4 → -5 alerts, -5 → -5 is quiet,
@@ -33,6 +35,8 @@
 - `tools/rebuild-triggers.conf`: a new Arch python-xcffib (drop ours at 1.14.0 or newer) and a new Python minor version.
 - gcc-libs: both programs link only `libgcc_s.so.1` and `libstdc++.so.6` from the old package. These two were the only packages in our
   three repos that named it. For caelestia-shell it is a patch, because its recipe comes from the AUR.
+- `tools/rebuild-watch.sh`: new mode `removed`, which ignores updates and alerts once when the package leaves core and extra.
+  Tested on a copy: update is quiet, removal alerts once, the next run stays quiet.
 
 ### Files Modified
 - `tools/auto-build.sh`, `tools/rebuild-watch.sh`, `tools/systemd/kiro-auto-build.{service,timer}`, `{flameshot-git,sparklines-git}/.build-state`, `CLAUDE.md`

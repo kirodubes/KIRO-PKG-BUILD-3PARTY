@@ -151,6 +151,8 @@ fingerprint() {
     case "$mode" in
         version | build) printf '%s' "$ver" ;;
         minor) minor_of "$ver" ;;
+        # Never changes while Arch ships it, so only the package disappearing raises an alert.
+        removed) printf 'present' ;;
         soname)
             sonames="$(info_field Provides "$info" | tr -s ' ' '\n' | grep -E '^lib.*\.so=' | sort | paste -sd' ' - || true)"
             if [[ -n "$sonames" ]]; then
