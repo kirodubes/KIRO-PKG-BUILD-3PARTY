@@ -17,6 +17,7 @@
 - It waits when another build or publish runs, when nemesis_repo holds unpublished work, and on Saturday (the weekly history
   squash). It alerts after two days of waiting.
 - Two desktop notifications: when a build starts, and when the new package is live on GitHub Pages (not just pushed).
+  Each has its own sound (`sound-file` hint, ocean sound theme).
 - The missing call is `UnmapWindowUnchecked` (qtile issue 6159); xcffib 1.14.0 has it again. Compared on one VM: 1.11.0 does not
   switch and logs the AttributeError, 1.14.0 switches and hides the window.
 - Own name, because `extra` comes before `nemesis_repo` in pacman.conf: a package with Arch's name would never be installed.

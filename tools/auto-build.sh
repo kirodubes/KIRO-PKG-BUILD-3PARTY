@@ -264,8 +264,10 @@ build_one() {
     echo "${pkg} ${old_ver} -> ${new_ver}" >>"$UNPUBLISHED"
 }
 
+# $1 = message, $2 = sound file (played by the notification daemon).
 tell() {
-    notify-send --app-name="Kiro auto build" -i dialog-information "Kiro auto build" "$1" || true
+    notify-send --app-name="Kiro auto build" -i dialog-information \
+        --hint="string:sound-file:/usr/share/sounds/ocean/stereo/$2.oga" "Kiro auto build" "$1" || true
 }
 
 # GitHub Pages serves a push some minutes later; only then can users update.
@@ -300,9 +302,9 @@ publish() {
         fi
     done <"$UNPUBLISHED"
     if wait_until_live; then
-        tell "Updated on nemesis_repo: $(paste -sd',' "$UNPUBLISHED")"
+        tell "Updated on nemesis_repo: $(paste -sd',' "$UNPUBLISHED")" complete-media-burn
     else
-        tell "Pushed, but not live on GitHub Pages after 15 minutes: $(paste -sd',' "$UNPUBLISHED")"
+        tell "Pushed, but not live on GitHub Pages after 15 minutes: $(paste -sd',' "$UNPUBLISHED")" message-attention
     fi
     log_success "Published: $(paste -sd',' "$UNPUBLISHED")"
     rm -f "$UNPUBLISHED"
@@ -341,7 +343,7 @@ main() {
     fi
     can_work || return 0
 
-    [[ ${#due[@]} -eq 0 ]] || tell "Build starts: ${due[*]}"
+    [[ ${#due[@]} -eq 0 ]] || tell "Build starts: ${due[*]}" message-new-instant
     for pkg in "${due[@]}"; do
         build_one "$pkg" || failed=1
     done
