@@ -90,6 +90,7 @@ log_success() {
 BUILD_DIR="$(dirname -- "${SCRIPT_DIR}")"
 REPO_DIR="${HOME}/EDU/nemesis_repo"
 PKG_DIR="${REPO_DIR}/x86_64"
+REPO_URL="https://erikdubois.github.io/nemesis_repo/x86_64"
 CHROOT="${HOME}/Documents/chroot-archlinux"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kiro-auto-build"
 WATCH_STATE="${XDG_STATE_HOME:-$HOME/.local/state}/kiro-rebuild-watch"
@@ -263,6 +264,26 @@ build_one() {
     echo "${pkg} ${old_ver} -> ${new_ver}" >>"$UNPUBLISHED"
 }
 
+tell() {
+    notify-send --app-name="Kiro auto build" -i dialog-information "Kiro auto build" "$1" || true
+}
+
+# GitHub Pages serves a push some minutes later; only then can users update.
+wait_until_live() {
+    local try live pkg ver missing
+    for try in {1..30}; do
+        live="$(curl -sfL --max-time 30 "${REPO_URL}/nemesis_repo.db?${EPOCHSECONDS}" | tar tz 2>/dev/null || true)"
+        missing=0
+        while read -r pkg _ _ ver; do
+            grep -qxF "${pkg}-${ver}/" <<<"$live" || missing=1
+        done <"$UNPUBLISHED"
+        [[ "$missing" -eq 0 ]] && return 0
+        echo "Not live yet (check ${try} of 30)"
+        sleep 30
+    done
+    return 1
+}
+
 publish() {
     local pkg ver
     [[ -f "$UNPUBLISHED" ]] || return 0
@@ -278,7 +299,11 @@ publish() {
             return 1
         fi
     done <"$UNPUBLISHED"
-    notify-send -i dialog-information "Kiro auto build" "Published: $(paste -sd',' "$UNPUBLISHED")" || true
+    if wait_until_live; then
+        tell "Updated on nemesis_repo: $(paste -sd',' "$UNPUBLISHED")"
+    else
+        tell "Pushed, but not live on GitHub Pages after 15 minutes: $(paste -sd',' "$UNPUBLISHED")"
+    fi
     log_success "Published: $(paste -sd',' "$UNPUBLISHED")"
     rm -f "$UNPUBLISHED"
 }
@@ -316,6 +341,7 @@ main() {
     fi
     can_work || return 0
 
+    [[ ${#due[@]} -eq 0 ]] || tell "Build starts: ${due[*]}"
     for pkg in "${due[@]}"; do
         build_one "$pkg" || failed=1
     done
