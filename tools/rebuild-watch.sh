@@ -149,7 +149,7 @@ minor_of() {
 fingerprint() {
     local mode="$1" ver="$2" info="$3" sonames
     case "$mode" in
-        version) printf '%s' "$ver" ;;
+        version | build) printf '%s' "$ver" ;;
         minor) minor_of "$ver" ;;
         soname)
             sonames="$(info_field Provides "$info" | tr -s ' ' '\n' | grep -E '^lib.*\.so=' | sort | paste -sd' ' - || true)"
@@ -217,7 +217,8 @@ check_triggers() {
             continue
         fi
         ver="$(info_field Version "$info")"
-        ver="${ver%-*}"
+        # Mode build keeps the pkgrel: Arch can rebuild a package without a new version (hyprland 0.57.2-4 -> -5).
+        [[ "$mode" == "build" ]] || ver="${ver%-*}"
         fp="$(fingerprint "$mode" "$ver" "$info")"
         if [[ -n "$old_line" ]] && ! $first_run; then
             old_fp="$(cut -f2 <<<"$old_line")"

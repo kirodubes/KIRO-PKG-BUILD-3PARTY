@@ -9,7 +9,12 @@
 - **New `python-xcffib-kiro` (1.14.0-1): Qtile switches workspaces again.** Arch's python-xcffib 1.11.0 lacks a function Qtile
   calls to hide a window, so windows stayed on screen. On an installed Qtile system: `sudo pacman -S python-xcffib-kiro`.
 
+- **The rebuild watch also alerts when Arch rebuilds Hyprland without a new version.** Arch went from 0.57.2-4 to 0.57.2-5 on 2026-12-16; our two plugins
+  stopped matching and nothing warned, so a KiroTux ISO build failed on 2026-12-24.
+
 ### Technical Details
+- `tools/rebuild-watch.sh`: new mode `build` = `version` with the pkgrel; the hyprland line uses it. Tested on a copy: 0.57.2-4 → -5 alerts, -5 → -5 is quiet,
+  0.57.1-3 → 0.57.2-5 alerts.
 - `tools/auto-build.sh`, user timer `kiro-auto-build.timer` (15 min after login, then every 6 hours). sparklines builds at every
   new commit, flameshot at most once in 7 days (10 to 20 commits a month).
 - Before publishing: the version must be newer than the published one, and the new program must run in the chroot it was built
