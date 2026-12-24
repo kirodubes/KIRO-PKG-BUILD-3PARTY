@@ -4,7 +4,7 @@
 
 pkgname='caelestia-shell'
 pkgver=2.5.0
-pkgrel=1
+pkgrel=2
 pkgdesc='The desktop shell for the Caelestia dotfiles'
 arch=('x86_64' 'aarch64')
 url='https://github.com/caelestia-dots/shell'
@@ -13,7 +13,8 @@ depends=(
     'caelestia-cli'
     'quickshell>=0.3.2'
     'glibc'
-    'gcc-libs'
+    'libgcc'
+    'libstdc++'
 
     # Brightness
     'ddcutil'

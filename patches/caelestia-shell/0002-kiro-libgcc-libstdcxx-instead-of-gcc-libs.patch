@@ -1,0 +1,20 @@
+From: Erik Dubois <erik.dubois@gmail.com>
+Subject: [PATCH] Kiro: depend on libgcc and libstdc++, not gcc-libs; pkgrel 2
+
+Arch split gcc-libs into libgcc, libstdc++ and others, and removes the old
+package with the next gcc release (Arch news, 2026-12-24). A package that
+still depends on gcc-libs can't be installed after that. The shell links
+only libgcc_s and libstdc++. pkgrel goes up so installed systems get it.
+Drop this patch when the AUR recipe no longer names gcc-libs.
+
+Local Kiro delta, not upstream AUR.
+---
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -7,1 +7,1 @@
+-pkgrel=1
++pkgrel=2
+@@ -16,1 +16,2 @@
+-    'gcc-libs'
++    'libgcc'
++    'libstdc++'

@@ -9,12 +9,12 @@
 pkgname=cachyos-pi-scan
 pkgver=2.0.1
 _commit=c372755b9f5b8c243c38b1b41d6735be1223aed9   # tag v2.0.1
-pkgrel=1
+pkgrel=2
 pkgdesc="Lists the lines of an AUR PKGBUILD worth a closer look (CachyOS Package Installer's scanner)"
 arch=('x86_64')
 url="https://github.com/CachyOS/packageinstaller"
 license=('GPL-3.0-or-later' 'MIT')
-depends=('qt6-base' 'elfutils' 'gcc-libs' 'glibc')
+depends=('qt6-base' 'elfutils' 'libgcc' 'libstdc++' 'glibc')
 makedepends=('git' 'cmake' 'ninja' 'qt6-declarative' 'qt6-tools' 'appstream-qt' 'pacman')
 provides=('cachyos-pi-scan')
 conflicts=('cachyos-packageinstaller')   # it ships the same /usr/bin/cachyos-pi-scan
