@@ -1,0 +1,34 @@
+# Maintainer: Erik Dubois <erik.dubois@gmail.com>
+# Newer xcffib for Qtile while Arch ships 1.11.0, which lacks UnmapWindowUnchecked (qtile issue 6159).
+# Own name: extra comes before nemesis_repo in pacman.conf, so the same name would never be installed.
+# Source is the PyPI release: its bindings are already generated, so no haskell-xcffib of the same version is needed.
+
+pkgname=python-xcffib-kiro
+_name=xcffib
+pkgver=1.14.0
+pkgrel=1
+pkgdesc="XCB binding for Python (newer release, keeps Qtile's workspaces working)"
+arch=('any')
+url="https://github.com/tych0/xcffib"
+license=('Apache-2.0')
+depends=('python-cffi' 'libxcb')
+makedepends=('python-build' 'python-installer' 'python-wheel' 'python-setuptools')
+provides=("python-xcffib=$pkgver")
+conflicts=('python-xcffib')
+source=("https://files.pythonhosted.org/packages/source/x/$_name/$_name-$pkgver.tar.gz")
+sha256sums=('1ac32d051a7691b2922e7960f04e4217626c19742c3b78a12cb78eda3e6ea977')
+
+build() {
+  cd "$_name-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "$_name-$pkgver"
+  python -c 'import xcffib.xproto as x; x.xprotoExtension.UnmapWindowUnchecked'
+}
+
+package() {
+  cd "$_name-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

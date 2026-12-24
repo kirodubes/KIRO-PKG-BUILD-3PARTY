@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026.12.24
+
+### What Changed
+- **New `python-xcffib-kiro` (1.14.0-1): Qtile switches workspaces again.** Arch's python-xcffib 1.11.0 lacks a function Qtile
+  calls to hide a window, so windows stayed on screen. On an installed Qtile system: `sudo pacman -S python-xcffib-kiro`.
+
+### Technical Details
+- The missing call is `UnmapWindowUnchecked` (qtile issue 6159); xcffib 1.14.0 has it again. Compared on one VM: 1.11.0 does not
+  switch and logs the AttributeError, 1.14.0 switches and hides the window.
+- Own name, because `extra` comes before `nemesis_repo` in pacman.conf: a package with Arch's name would never be installed.
+- Source is the PyPI release, whose bindings are already generated, so Arch's older haskell-xcffib generator is not involved.
+- `tools/rebuild-triggers.conf`: a new Arch python-xcffib (drop ours at 1.14.0 or newer) and a new Python minor version.
+
+### Files Modified
+- `python-xcffib-kiro/PKGBUILD`, `python-xcffib-kiro/build.sh`, `packages.conf`, `tools/rebuild-triggers.conf`, `CHANGELOG.md`
+
 ## 2026.12.23
 
 ### What Changed
