@@ -1,0 +1,8 @@
+[Unit]
+Description=Rebuild flameshot-git and sparklines-git when upstream moved, then publish nemesis_repo
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+Nice=10
+ExecStart=%h/KIRO-PKG-BUILD-3PARTY/tools/auto-build.sh

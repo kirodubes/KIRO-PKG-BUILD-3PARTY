@@ -3,10 +3,19 @@
 ## 2026.12.24
 
 ### What Changed
+- **sparklines-git v1.0.2: security fix.** Input that is not a number could make it run commands; it now refuses it.
+- **flameshot-git and sparklines-git rebuild themselves.** `tools/auto-build.sh` checks their upstream every 6 hours, builds,
+  tests and publishes. Neither is in chaotic-aur, so users only got fixes when somebody built them by hand.
 - **New `python-xcffib-kiro` (1.14.0-1): Qtile switches workspaces again.** Arch's python-xcffib 1.11.0 lacks a function Qtile
   calls to hide a window, so windows stayed on screen. On an installed Qtile system: `sudo pacman -S python-xcffib-kiro`.
 
 ### Technical Details
+- `tools/auto-build.sh`, user timer `kiro-auto-build.timer` (15 min after login, then every 6 hours). sparklines builds at every
+  new commit, flameshot at most once in 7 days (10 to 20 commits a month).
+- Before publishing: the version must be newer than the published one, and the new program must run in the chroot it was built
+  in. A bad build is taken out of nemesis_repo again and alerts through the rebuild watch (mail + Seen).
+- It waits when another build or publish runs, when nemesis_repo holds unpublished work, and on Saturday (the weekly history
+  squash). It alerts after two days of waiting.
 - The missing call is `UnmapWindowUnchecked` (qtile issue 6159); xcffib 1.14.0 has it again. Compared on one VM: 1.11.0 does not
   switch and logs the AttributeError, 1.14.0 switches and hides the window.
 - Own name, because `extra` comes before `nemesis_repo` in pacman.conf: a package with Arch's name would never be installed.
@@ -14,6 +23,7 @@
 - `tools/rebuild-triggers.conf`: a new Arch python-xcffib (drop ours at 1.14.0 or newer) and a new Python minor version.
 
 ### Files Modified
+- `tools/auto-build.sh`, `tools/systemd/kiro-auto-build.{service,timer}`, `{flameshot-git,sparklines-git}/.build-state`, `CLAUDE.md`
 - `python-xcffib-kiro/PKGBUILD`, `python-xcffib-kiro/build.sh`, `packages.conf`, `tools/rebuild-triggers.conf`, `CHANGELOG.md`
 
 ## 2026.12.23

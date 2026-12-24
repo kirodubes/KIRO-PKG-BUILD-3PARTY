@@ -1,0 +1,9 @@
+[Unit]
+Description=Auto build: 15 min after login, then every 6 hours
+
+[Timer]
+OnStartupSec=15min
+OnUnitActiveSec=6h
+
+[Install]
+WantedBy=timers.target

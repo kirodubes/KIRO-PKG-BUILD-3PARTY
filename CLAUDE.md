@@ -87,6 +87,15 @@ kind `pins` alerts when a Hyprland plugin adds a pin to its upstream `hyprpm.tom
 `--status` lists pending alerts, `--ack <id>` clears one by hand, `--test` sends a fake one. `tools/` is not a
 package dir: the build scripts skip it like `patches/`.
 
+## Auto build (`tools/auto-build.sh`)
+
+The only unattended build + publish (Erik, 2026-12-24): `flameshot-git` and `sparklines-git`, by user timer
+`kiro-auto-build.timer` (15 min after login, then every 6 hours). Add a package in `PACKAGES` + `MIN_DAYS` (fewest days
+between builds) **and** give it a case in `smoke_test`: a package without a test is never published. Failures go to the
+rebuild watch's `pending/` folder (mail + Seen). It waits on Saturday (nemesis_repo's `up.sh` force-pushes then), while
+another build or publish runs, and while nemesis_repo holds somebody else's uncommitted files. `--check` only reports.
+Log: `journalctl _SYSTEMD_USER_UNIT=kiro-auto-build.service` (`journalctl --user` finds nothing on this machine).
+
 ## Version schemes
 
 - **Date-versioned** (`pkgver=YY.MM`, e.g. `26.05`): auto-bumped on each run, but **only for `local`-class packages**. Used for in-house or static packages where the upstream version is irrelevant.
