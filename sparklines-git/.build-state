@@ -1,5 +1,5 @@
 pkgver=v1.0.1.33.gab88ac6
 pkgrel=1
 epoch=
-upstream_commit=ab88ac6f8f33698f39ece2f109b1117ef39a68eb
-built=seeded-from-artifact
+upstream_commit=5ef0299542776a180179fef32ccc175179f69709
+built=2026-12-24
