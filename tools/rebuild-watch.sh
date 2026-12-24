@@ -418,6 +418,7 @@ show_notification() {
     [[ -n "$(alert_get "$file" change)" ]] && body+=$'\n'"$(alert_get "$file" change)"
     body+=$'\n'"$(alert_get "$file" hint)"
     answer="$(notify-send --app-name="Kiro rebuild watch" --icon=software-update-urgent \
+        --hint=string:sound-file:/usr/share/sounds/ocean/stereo/message-attention.oga \
         --urgency=critical --expire-time=0 --action=seen=Seen --wait \
         "Time to build: $(alert_get "$file" rebuild)" "$(xml_escape "$body")" || true)"
     if [[ "$answer" == "seen" ]]; then

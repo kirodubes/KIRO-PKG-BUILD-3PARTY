@@ -18,6 +18,7 @@
   squash). It alerts after two days of waiting.
 - Two desktop notifications: when a build starts, and when the new package is live on GitHub Pages (not just pushed).
   Each has its own sound (`sound-file` hint, ocean sound theme).
+- The alert of `tools/rebuild-watch.sh` plays a sound too, each time it comes back until Seen.
 - The missing call is `UnmapWindowUnchecked` (qtile issue 6159); xcffib 1.14.0 has it again. Compared on one VM: 1.11.0 does not
   switch and logs the AttributeError, 1.14.0 switches and hides the window.
 - Own name, because `extra` comes before `nemesis_repo` in pacman.conf: a package with Arch's name would never be installed.
@@ -25,7 +26,7 @@
 - `tools/rebuild-triggers.conf`: a new Arch python-xcffib (drop ours at 1.14.0 or newer) and a new Python minor version.
 
 ### Files Modified
-- `tools/auto-build.sh`, `tools/systemd/kiro-auto-build.{service,timer}`, `{flameshot-git,sparklines-git}/.build-state`, `CLAUDE.md`
+- `tools/auto-build.sh`, `tools/rebuild-watch.sh`, `tools/systemd/kiro-auto-build.{service,timer}`, `{flameshot-git,sparklines-git}/.build-state`, `CLAUDE.md`
 - `python-xcffib-kiro/PKGBUILD`, `python-xcffib-kiro/build.sh`, `packages.conf`, `tools/rebuild-triggers.conf`, `CHANGELOG.md`
 
 ## 2026.12.23
