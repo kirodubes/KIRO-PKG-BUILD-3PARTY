@@ -47,15 +47,16 @@ Downstream patches are **explicit** `-p1` patches under `patches/<pkg>/`, re-app
 ## Hyprland plugins (rebuild on every Hyprland update)
 
 `hyprglass` and `hypr-dynamic-cursors` are compiled against the exact Hyprland they load into. On every Hyprland
-update: set each `_commit` to the pin its upstream `hyprpm.toml` lists for the new Hyprland commit (`Hyprland
---version` shows it), bump `pkgver`/`pkgrel` (a rebuild at the same version is skipped and never reaches installed
-systems), and rebuild both with `flow-hyprland-plugins` (`~/.bin`, hand-written: builds both, then pushes this repo
-and nemesis_repo once). Until then Hyprland refuses the old `.so` and
+update, run `flow-hyprland-plugins` (`~/.bin`, hand-written; `--check` only reports). It takes the pin each upstream
+`hyprpm.toml` lists for the Hyprland in Arch's extra, sets `_commit`, `pkgver` and `pkgrel`, builds what changed, checks
+the result was built with Arch's current versions, then pushes this repo and nemesis_repo once. With no pin yet it keeps
+the current commit. It stops for a hand-set version when a pin has no release tag (hyprglass) or is older than the
+published build. Until then Hyprland refuses the old `.so` and
 kiro-hyprland-impasto runs without glass and shake-to-find (no crash, but two black error bars at login).
 Hyprland also refuses a plugin built against another **major.minor of its libraries** (aquamarine, hyprutils,
 hyprgraphics, hyprcursor, hyprlang: `PluginAPI.hpp` builds `<commit>_aq_<x.y>_hu_..._hg_..._hc_..._hlg_...`),
-with the same Hyprland: hyprgraphics 0.6 → 0.7 did this on 2026-11-28. Then only bump `pkgrel` of both
-(the `_commit` stays) and run the flow; `tools/rebuild-triggers.conf` watches those five too.
+with the same Hyprland: hyprgraphics 0.6 → 0.7 did this on 2026-11-28. The same
+flow then raises `pkgrel` (the `_commit` stays); `tools/rebuild-triggers.conf` watches those five too.
 
 **On-box rebuild hook (since pkgrel 4, 2026-11-11).** Each plugin package also ships its source in
 `/usr/src/<pkgname>/`, a pacman hook (`90-<pkgname>-rebuild.hook`, fires on install/upgrade of `hyprland`, its five

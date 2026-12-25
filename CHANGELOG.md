@@ -5,14 +5,24 @@
 ### What Changed
 - **hypr-dynamic-cursors 0.r20261218.244cf68-1: two cursor fixes.** The enlarged pointer now points at the right spot, and the
   cursor manager is created on the main thread. This is the version upstream lists for Hyprland 0.57.2, the one Arch ships.
+- **`flow-hyprland-plugins` now updates the plugins by itself.** It sets the upstream pin, version and pkgrel for the Hyprland
+  Arch ships, builds only what changed, and says so when there is nothing to build. Before, the pins had to be set by hand
+  first; forgetting that made the flow skip both builds and still report "done". The alerts now just say to run it.
 
 ### Technical Details
+- The flow (outside this repo) reads the versions from Arch's extra, the Hyprland commit from its release tag, and the pin from
+  each upstream `hyprpm.toml`. It compares them with the `.BUILDINFO` of the published package, libraries included, and prints
+  the upstream commits before building. A build made with other versions than Arch ships is taken out and nothing is published.
+- Tested on copies with a fake build: new pin, Arch rebuild, library update, no pin yet, unfinished earlier run, wrong build,
+  failed build, nothing to do. A real build through the new version has not run yet.
 - `_commit` goes from 2a8d0b7 (main on 2026-10-05, when upstream had no 0.57 pin) to the `hyprpm.toml` pin 244cf68. Test-compiled
   against Hyprland 0.57.2-5: the plugin holds the same Hyprland commit as the installed headers.
 - hyprglass already uses its 0.57.2 pin, so it stays as it is.
 
 ### Files Modified
 - hypr-dynamic-cursors/PKGBUILD
+- tools/upstream-watch.conf, tools/rebuild-triggers.conf
+- CLAUDE.md
 
 ## 2026.12.24
 
