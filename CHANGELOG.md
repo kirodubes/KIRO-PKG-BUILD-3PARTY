@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026.12.25
+
+### What Changed
+- **hypr-dynamic-cursors 0.r20261218.244cf68-1: two cursor fixes.** The enlarged pointer now points at the right spot, and the
+  cursor manager is created on the main thread. This is the version upstream lists for Hyprland 0.57.2, the one Arch ships.
+
+### Technical Details
+- `_commit` goes from 2a8d0b7 (main on 2026-10-05, when upstream had no 0.57 pin) to the `hyprpm.toml` pin 244cf68. Test-compiled
+  against Hyprland 0.57.2-5: the plugin holds the same Hyprland commit as the installed headers.
+- hyprglass already uses its 0.57.2 pin, so it stays as it is.
+
+### Files Modified
+- hypr-dynamic-cursors/PKGBUILD
+
 ## 2026.12.24
 
 ### What Changed
