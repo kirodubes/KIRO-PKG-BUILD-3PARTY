@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026.12.28
+
+### What Changed
+- **Pamac 12.0.1** (`pamac-aur`, `libpamac-aur`): the new release from the AUR. Tested on riker: opens, shows the catalogue, search works.
+- **hyprglass and hypr-dynamic-cursors rebuilt for Hyprland 0.57.2-6** and hyprgraphics 0.9, both new in Arch today. Same plugin versions, `pkgrel` raised.
+
+### Technical Details
+- Only the two pamac folders were synced by hand: `aur-sync.sh` and `1-build-all-packages.sh --check` stop at `caelestia-shell`, because
+  `0001-kiro-quickshell-from-extra.patch` no longer applies to the new AUR version. That patch still has to be redone.
+
+### Files Modified
+- `libpamac-aur/`, `pamac-aur/`: `PKGBUILD`, `.SRCINFO`, `.build-state`
+- `hyprglass/PKGBUILD`, `hypr-dynamic-cursors/PKGBUILD` (by `flow-hyprland-plugins`)
+
 ## 2026.12.25
 
 ### What Changed
