@@ -4,6 +4,8 @@
 
 ### What Changed
 - **Pamac 12.0.1** (`pamac-aur`, `libpamac-aur`): the new release from the AUR. Tested on riker: opens, shows the catalogue, search works.
+- **caelestia-cli 2.0.0.1.1.4 (upstream 1.1.4): repairs KiroTux Hyprland Caelestia.** chaotic-aur's 2.0.0 of this afternoon renamed its commands, so after an
+  update the shell did not start: a black screen with a mouse pointer. This is the version caelestia-shell 2.5.0 was made for. Normal update, nothing to do by hand.
 - **hyprglass and hypr-dynamic-cursors rebuilt for Hyprland 0.57.2-6** and hyprgraphics 0.9, both new in Arch today. Same plugin versions, `pkgrel` raised.
 
 ### Technical Details
@@ -13,7 +15,7 @@
 
 ### Files Modified
 - `libpamac-aur/`, `pamac-aur/`: `PKGBUILD`, `.SRCINFO`, `.build-state`
-- `packages.conf`, `patches/caelestia-shell/`
+- `caelestia-cli/` (new), `packages.conf`, `patches/caelestia-shell/`
 - `hyprglass/PKGBUILD`, `hypr-dynamic-cursors/PKGBUILD` (by `flow-hyprland-plugins`)
 
 ## 2026.12.25
