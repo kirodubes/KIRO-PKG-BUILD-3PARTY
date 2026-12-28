@@ -7,11 +7,13 @@
 - **hyprglass and hypr-dynamic-cursors rebuilt for Hyprland 0.57.2-6** and hyprgraphics 0.9, both new in Arch today. Same plugin versions, `pkgrel` raised.
 
 ### Technical Details
-- Only the two pamac folders were synced by hand: `aur-sync.sh` and `1-build-all-packages.sh --check` stop at `caelestia-shell`, because
-  `0001-kiro-quickshell-from-extra.patch` no longer applies to the new AUR version. That patch still has to be redone.
+- **caelestia-shell: patch redone for 2.7.0, package held at 2.5.0.** The old patch no longer applied, which stopped `aur-sync.sh` and
+  `1-build-all-packages.sh --check` for every package; both run to the end again. 2.7.0 with our patch builds, but crashes at login with Arch's quickshell 0.3.2
+  (tested in a VM), so its class is `local`: no AUR sync until extra has a newer quickshell. The gcc-libs patch is gone, the AUR recipe has that change itself.
 
 ### Files Modified
 - `libpamac-aur/`, `pamac-aur/`: `PKGBUILD`, `.SRCINFO`, `.build-state`
+- `packages.conf`, `patches/caelestia-shell/`
 - `hyprglass/PKGBUILD`, `hypr-dynamic-cursors/PKGBUILD` (by `flow-hyprland-plugins`)
 
 ## 2026.12.25
