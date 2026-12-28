@@ -1,0 +1,25 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -88,6 +88,22 @@
+     printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+ }
+ 
++# KIRO LOCAL DELTA (2026-12-28), not upstream AUR.
++# Upstream's new "capture the display under the cursor" opens one window per screen and is on by default. Tiling window
++# managers move all of them to one screen, so with several monitors the wrong screen is captured (seen on awesome).
++# Default back to asking which screen; on X11 the "under the cursor" choice uses the older single window.
++prepare() {
++    cd "${srcdir}/${_pkgname}"
++
++    sed -i -E '/OPTION\("monitorSelectionMode"/ s/\( 0, 1, 1 +\)/( 0, 1, 0 )/' src/utils/confighandler.cpp
++    sed -i 's|^#include "core/flameshotdaemon.h"|&\n#include "utils/desktopinfo.h"|' src/core/flameshot.cpp
++    sed -i 's/if (ConfigHandler().monitorSelectionMode() ==$/if (DesktopInfo().waylandDetected() \&\&\n            ConfigHandler().monitorSelectionMode() ==/' \
++        src/core/flameshot.cpp
++    # Stop when upstream has moved this code, instead of building without the fix.
++    grep -q 'OPTION("monitorSelectionMode".*( 0, 1, 0 )' src/utils/confighandler.cpp
++    grep -A1 'if (DesktopInfo().waylandDetected() &&' src/core/flameshot.cpp | grep -q monitorSelectionMode
++}
++
+ build() {
+     cd "${srcdir}/${_pkgname}"
+ 

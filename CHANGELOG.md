@@ -6,14 +6,20 @@
 - **Pamac 12.0.1** (`pamac-aur`, `libpamac-aur`): the new release from the AUR. Tested on riker: opens, shows the catalogue, search works.
 - **caelestia-cli 2.0.0.1.1.4 (upstream 1.1.4): repairs KiroTux Hyprland Caelestia.** chaotic-aur's 2.0.0 of this afternoon renamed its commands, so after an
   update the shell did not start: a black screen with a mouse pointer. This is the version caelestia-shell 2.5.0 was made for. Normal update, nothing to do by hand.
+- **flameshot-git r2436: screenshots can be edited better.** Drawn lines, arrows and shapes can be resized by dragging their handles, plus many upstream fixes for
+  several screens and Wayland. With more than one screen flameshot keeps asking which one to capture, as before.
 - **hyprglass and hypr-dynamic-cursors rebuilt for Hyprland 0.57.2-6** and hyprgraphics 0.9, both new in Arch today. Same plugin versions, `pkgrel` raised.
 
 ### Technical Details
 - **caelestia-shell: patch redone for 2.7.0, package held at 2.5.0.** The old patch no longer applied, which stopped `aur-sync.sh` and
   `1-build-all-packages.sh --check` for every package; both run to the end again. 2.7.0 with our patch builds, but crashes at login with Arch's quickshell 0.3.2
   (tested in a VM), so its class is `local`: no AUR sync until extra has a newer quickshell. The gcc-libs patch is gone, the AUR recipe has that change itself.
+- **flameshot-git: Kiro patch, asks which screen.** Upstream's new default "capture the display under the cursor" opens one window per screen. On awesome all of them
+  land on the active screen, and the wrong screen is captured (three-screen VM). The patch sets the default back to the picker, and on X11 the "under the cursor"
+  choice uses the older single window. The build stops when upstream moves that code.
 
 ### Files Modified
+- `flameshot-git/`: `PKGBUILD`, `.build-state`; `patches/flameshot-git/` (new)
 - `libpamac-aur/`, `pamac-aur/`: `PKGBUILD`, `.SRCINFO`, `.build-state`
 - `caelestia-cli/` (new), `packages.conf`, `patches/caelestia-shell/`
 - `hyprglass/PKGBUILD`, `hypr-dynamic-cursors/PKGBUILD` (by `flow-hyprland-plugins`)
