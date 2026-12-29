@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026.12.29
+
+### What Changed
+- **The rebuild watch now follows `xorg-server`.** Version 26.1 crashes to a black screen on laptops with a second graphics chip without screen outputs. Every new
+  Arch build raises an alert, so we see at once whether the repair is in and our workaround in `kiro-system-files` can go.
+
+### Technical Details
+- Mode `build`, because Arch adds patches by raising only the `pkgrel`: 26.1.0-5 did that for another bug (upstream 2497). The repair we wait for is upstream issue
+  1967, merge request 2494, still open today.
+
+### Files Modified
+- `tools/rebuild-triggers.conf`
+
 ## 2026.12.28
 
 ### What Changed
