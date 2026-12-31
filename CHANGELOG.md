@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026.12.31
+
+### What Changed
+- **`python-xcffib-kiro` 1.14.0-2 is an empty package that brings users back to Arch's `python-xcffib`.** Arch has 1.14.0 since today, so Qtile switches
+  workspaces again without our copy. Just deleting ours would leave users on a copy without updates, which breaks Qtile at the next Python version.
+- The rebuild watch no longer follows `python-xcffib` and `python` for this package.
+
+### Technical Details
+- Only `depends=('python-xcffib>=1.14.0')`, no `provides` or `conflicts`: a plain `pacman -Syu` installs Arch's package and hands it the files (tried in a
+  throwaway pacman root).
+- Arch's 1.14.0-1 tested with Qtile 0.37.1 and 0.38.0: windows hide and come back on a switch. With 1.11.0 they never hide.
+- Remove the package around April 2027.
+
+### Files Modified
+- `python-xcffib-kiro/PKGBUILD`, `packages.conf`, `tools/rebuild-triggers.conf`
+
 ## 2026.12.29
 
 ### What Changed
