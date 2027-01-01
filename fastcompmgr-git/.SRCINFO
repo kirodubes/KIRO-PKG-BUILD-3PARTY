@@ -1,0 +1,20 @@
+pkgbase = fastcompmgr-git
+	pkgdesc = An early Compton-based compositor for X11 focused on performance. (git)
+	pkgver = 0.6.1.r1.ge712f94
+	pkgrel = 1
+	url = https://github.com/tycho-kirchner/fastcompmgr
+	arch = x86_64
+	license = MIT
+	makedepends = git
+	depends = glibc
+	depends = libx11
+	depends = libxcomposite
+	depends = libxdamage
+	depends = libxfixes
+	depends = libxrender
+	provides = fastcompmgr
+	conflicts = fastcompmgr
+	source = git+https://github.com/tycho-kirchner/fastcompmgr.git#branch=dev
+	b2sums = SKIP
+
+pkgname = fastcompmgr-git

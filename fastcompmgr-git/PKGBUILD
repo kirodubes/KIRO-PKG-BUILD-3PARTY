@@ -1,0 +1,45 @@
+# Maintainer: asyync1024 <asyync1024 at proton dot me>
+# Contributor: Josip Ponjavic <josipponjavic at gmail dot com>
+
+_reponame=fastcompmgr
+pkgname=$_reponame-git
+pkgver=0.6.1.r1.ge712f94
+pkgrel=1
+pkgdesc="An early Compton-based compositor for X11 focused on performance. (git)"
+arch=('x86_64')
+url="https://github.com/tycho-kirchner/$_reponame"
+license=('MIT')
+depends=('glibc' 'libx11' 'libxcomposite' 'libxdamage' 'libxfixes' 'libxrender')
+makedepends=('git')
+provides=("$_reponame")
+conflicts=("$_reponame")
+source=("git+${url}.git#branch=dev"
+        "kiro-border.patch")
+b2sums=('SKIP'
+        '814454f4327ba2020d2ae693a1958ab874bbacbe784e869dfab049127686a8754e396a5761e834fb916695f8a358ebdbcec9ce1e07e2bf95198c9124921ad8e5')
+
+# KIRO LOCAL DELTA (2027-01-01), not upstream AUR.
+# A window whose border changes while its size stays the same kept showing an old picture (Ohmychadwm after
+# Super+Shift+R, full-screen games). Upstream pull request 57; when it is in, this patch stops applying: drop it.
+# .kiro1 in pkgver(): newer than the same chaotic-aur build. pkgrel cannot do that, makepkg resets it to 1.
+prepare() {
+  cd "$_reponame"
+  patch -Np1 -i "$srcdir/kiro-border.patch"
+}
+
+pkgver() {
+  cd "$_reponame"
+  git describe --long --tags | sed -r 's/([^-]*-g)/r\1/;s/-/./g;s/v//g;s/$/.kiro1/'
+}
+
+build() {
+  cd "$_reponame"
+  make -j$(nproc)
+}
+
+package() {
+  cd "$_reponame"
+  make PREFIX="$pkgdir/usr" install
+  install -Dm644 "LICENSE" -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+# vim:set ts=2 sw=2 et:

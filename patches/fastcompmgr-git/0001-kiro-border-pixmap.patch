@@ -1,0 +1,47 @@
+--- a/kiro-border.patch
++++ b/kiro-border.patch
+@@ -0,0 +1,15 @@
++diff --git a/fastcompmgr.c b/fastcompmgr.c
++index b138a82..2a3248d 100644
++--- a/fastcompmgr.c
+++++ b/fastcompmgr.c
++@@ -1858,7 +1858,9 @@ handle_ConfigureNotify(Display *dpy, XConfigureEvent *ce) {
++   // invalidates the pixmap, so remember any resize event.
++   g_configure_needed = True;
++   w->need_configure = True;
++-  if (w->a.width != ce->width || w->a.height != ce->height) {
+++  // The border is part of the pixmap: a window that goes full screen may only lose its border.
+++  if (w->a.width != ce->width || w->a.height != ce->height ||
+++      w->a.border_width != ce->border_width) {
++     w->configure_size_changed = true;
++   }
++ 
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -13,12 +13,23 @@
+ makedepends=('git')
+ provides=("$_reponame")
+ conflicts=("$_reponame")
+-source=("git+${url}.git#branch=dev")
+-b2sums=('SKIP')
++source=("git+${url}.git#branch=dev"
++        "kiro-border.patch")
++b2sums=('SKIP'
++        '814454f4327ba2020d2ae693a1958ab874bbacbe784e869dfab049127686a8754e396a5761e834fb916695f8a358ebdbcec9ce1e07e2bf95198c9124921ad8e5')
++
++# KIRO LOCAL DELTA (2027-01-01), not upstream AUR.
++# A window whose border changes while its size stays the same kept showing an old picture (Ohmychadwm after
++# Super+Shift+R, full-screen games). Upstream pull request 57; when it is in, this patch stops applying: drop it.
++# .kiro1 in pkgver(): newer than the same chaotic-aur build. pkgrel cannot do that, makepkg resets it to 1.
++prepare() {
++  cd "$_reponame"
++  patch -Np1 -i "$srcdir/kiro-border.patch"
++}
+ 
+ pkgver() {
+   cd "$_reponame"
+-  git describe --long --tags | sed -r 's/([^-]*-g)/r\1/;s/-/./g;s/v//g'
++  git describe --long --tags | sed -r 's/([^-]*-g)/r\1/;s/-/./g;s/v//g;s/$/.kiro1/'
+ }
+ 
+ build() {
