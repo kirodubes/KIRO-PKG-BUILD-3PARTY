@@ -15,7 +15,7 @@ set -euo pipefail
 #     record a pending alert, email it once, and show a desktop
 #     notification with a Seen button.
 #   - A pending alert is shown again on every run (1 min after login,
-#     then every 30 min) until Seen is clicked.
+#     then every hour) until Seen is clicked.
 #   - Also check every project in upstream-watch.conf: when its latest
 #     GitHub release differs from the tag in our UPSTREAM file, raise
 #     the same alert (once per release) so a vendored bump is not missed.
@@ -258,7 +258,7 @@ check_release() {
         log_warn "${name}: no GitHub URL or tag line in ${file}"
         return 0
     fi
-    # Unauthenticated API: 60 calls an hour, plenty for a 30-minute timer.
+    # Unauthenticated API: 60 calls an hour, plenty for an hourly timer.
     latest="$(curl --silent --fail --max-time 30 "https://api.github.com/repos/${repo}/releases/latest" \
         | python3 -c 'import json, sys; print(json.load(sys.stdin).get("tag_name", ""))' 2>/dev/null || true)"
     if [[ -z "$latest" ]]; then
