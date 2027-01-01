@@ -90,7 +90,9 @@ before that disappears from core and extra (Arch dropped it, like wlroots0.18) r
 `~/.local/state/kiro-rebuild-watch/`; mail settings: `~/.config/kiro-rebuild-watch/mail.conf` (local only).
 It also checks `tools/upstream-watch.conf` (`name | kind | source | rebuild | what to do`): kind `release` alerts
 when a vendored project's latest GitHub release differs from the `tag:` in that repo's `UPSTREAM` file (impasto);
-kind `pins` alerts when a Hyprland plugin adds a pin to its upstream `hyprpm.toml` (hyprglass, hypr-dynamic-cursors).
+kind `pins` alerts when a Hyprland plugin adds a pin to its upstream `hyprpm.toml` (hyprglass, hypr-dynamic-cursors);
+kinds `branch` and `pull` alert on a new commit, and on a merge, close or comment (fastcompmgr: our patch is pull request
+57). A package that carries a patch we sent upstream gets both lines. Last seen values: `tracked/` in the state folder.
 `--status` lists pending alerts, `--ack <id>` clears one by hand, `--test` sends a fake one. `tools/` is not a
 package dir: the build scripts skip it like `patches/`.
 

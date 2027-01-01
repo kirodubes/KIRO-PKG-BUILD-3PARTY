@@ -3,6 +3,9 @@
 ## 2027.01.01
 
 ### What Changed
+- **The rebuild watch follows fastcompmgr:** a mail and a notification when upstream's `dev` branch has a new commit, and when our pull request 57 is merged,
+  closed or gets a comment. So we know when to rebuild, and when our own package can go.
+- The rebuild watch runs once an hour instead of every 30 minutes, reminders included.
 - **New: `fastcompmgr-git` with one repair of our own.** A window whose border changed while its size stayed the same kept showing an old picture: every window in
   Ohmychadwm after Super+Shift+R, and full-screen games. It replaces the chaotic-aur package by itself and goes out again when upstream has the repair
   ([pull request 57](https://github.com/tycho-kirchner/fastcompmgr/pull/57)).
@@ -11,6 +14,8 @@
 - Reason: we sign and ship what comes in here. The Debian anacron backdoor (CVE-2026-159651) was an ordinary-looking packaging patch nobody questioned for a year.
 
 ### Technical Details
+- Two new kinds in `tools/upstream-watch.conf`: `branch` (`owner/repo#branch`) and `pull` (`owner/repo#number`). The first run only records; no answer from GitHub
+  changes nothing. Tested with a simulated GitHub: same, new commit, comment, merged, offline.
 - `fastcompmgr-git` is `aur-vcs`: the AUR recipe follows the `dev` branch without a pin. Our patch is `patches/fastcompmgr-git/0001-kiro-border-pixmap.patch`; the
   build stops when it no longer fits.
 - Its version gets `.kiro1` at the end, which is newer than the same chaotic-aur build. Raising `pkgrel` does not work: makepkg sets it back to 1 when `pkgver()` changes.
@@ -23,6 +28,7 @@
 - Tested: `--check` against the real AUR (10 packages, no differences), and unchanged, no terminal, no, scanner stop, yes and broken patch on a small test package.
 
 ### Files Modified
+- `tools/rebuild-watch.sh`, `tools/upstream-watch.conf`, `tools/systemd/kiro-rebuild-watch.timer`, `CLAUDE.md`
 - `packages.conf`, `fastcompmgr-git/` (new), `patches/fastcompmgr-git/` (new)
 - `aur-sync.sh`, `CLAUDE.md`
 

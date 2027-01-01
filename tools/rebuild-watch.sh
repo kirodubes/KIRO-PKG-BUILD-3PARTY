@@ -19,6 +19,8 @@ set -euo pipefail
 #   - Also check every project in upstream-watch.conf: when its latest
 #     GitHub release differs from the tag in our UPSTREAM file, raise
 #     the same alert (once per release) so a vendored bump is not missed.
+#     A branch or a pull request can be followed there too, for a
+#     package that carries our own patch (fastcompmgr).
 #   - Changes nothing in any package; the rebuild stays manual.
 #
 #   Why: users wait for these rebuilds while Erik is away from the PC,
@@ -172,7 +174,7 @@ alert_id() {
 # The opening words of the mail and the notification, per alert source.
 source_words() {
     if [[ "$(alert_get "$1" source)" == "upstream" ]]; then
-        echo "Upstream released"
+        echo "Upstream news:"
     else
         echo "Arch updated"
     fi
@@ -313,6 +315,51 @@ check_pins() {
     printf '%s\n' "$now" >"$saved"
 }
 
+# Compare what GitHub says now with the last run; alert on a change, the first run only records.
+# The saved value moves on after the alert, so every change is reported once.
+track_change() {
+    local name="$1" now="$2" rebuild="$3" hint="$4" url="$5" saved="${STATE_DIR}/tracked/$1" old
+    mkdir -p "${STATE_DIR}/tracked"
+    if [[ ! -f "$saved" ]]; then
+        printf '%s\n' "$now" >"$saved"
+        echo "${name}: ${now} recorded"
+        return 0
+    fi
+    old="$(<"$saved")"
+    if [[ "$old" == "$now" ]]; then
+        echo "${name}: ${now}, unchanged"
+        return 0
+    fi
+    create_alert "$name" "$old" "$now" "$rebuild" "$hint" "$url" upstream
+    printf '%s\n' "$now" >"$saved"
+}
+
+# source = owner/repo#branch
+check_branch() {
+    local name="$1" repo="${2%%#*}" ref="${2#*#}" commit
+    commit="$(curl --silent --fail --max-time 30 "https://api.github.com/repos/${repo}/commits/${ref}" \
+        | python3 -c 'import json, sys; print(json.load(sys.stdin)["sha"][:10])' 2>/dev/null || true)"
+    if [[ -z "$commit" ]]; then
+        log_warn "${name}: GitHub gave no commit for ${repo} ${ref} -- trying again next run"
+        return 0
+    fi
+    track_change "$name" "$commit" "$3" "$4" "https://github.com/${repo}/commits/${ref}"
+}
+
+# source = owner/repo#number
+check_pull() {
+    local name="$1" repo="${2%%#*}" number="${2#*#}" state
+    state="$(curl --silent --fail --max-time 30 "https://api.github.com/repos/${repo}/pulls/${number}" \
+        | python3 -c 'import json, sys
+d = json.load(sys.stdin)
+print("merged" if d["merged"] else d["state"], "with", d["comments"] + d["review_comments"], "comments")' 2>/dev/null || true)"
+    if [[ -z "$state" ]]; then
+        log_warn "${name}: GitHub gave no answer for ${repo} pull request ${number} -- trying again next run"
+        return 0
+    fi
+    track_change "$name" "$state" "$3" "$4" "https://github.com/${repo}/pull/${number}"
+}
+
 check_upstreams() {
     local line name kind src rebuild hint
     [[ -f "$UPSTREAM_CONF" ]] || return 0
@@ -325,6 +372,8 @@ check_upstreams() {
         case "$kind" in
             release) check_release "$name" "$src" "$rebuild" "$hint" ;;
             pins) check_pins "$name" "$src" "$rebuild" "$hint" ;;
+            branch) check_branch "$name" "$src" "$rebuild" "$hint" ;;
+            pull) check_pull "$name" "$src" "$rebuild" "$hint" ;;
             *) log_warn "${name}: unknown kind '${kind}' in upstream-watch.conf" ;;
         esac
     done <"$UPSTREAM_CONF"
