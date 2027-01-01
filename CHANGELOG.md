@@ -1,5 +1,23 @@
 # Changelog
 
+## 2027.01.01
+
+### What Changed
+- **No AUR recipe comes in unseen any more.** When a recipe changed on the AUR, `aur-sync.sh` shows the changed lines and the `kiro-aur-check` findings, and asks
+  before using it. Without a yes, or without a terminal, the package keeps the recipe it had and the rest of the run goes on.
+- Reason: we sign and ship what comes in here. The Debian anacron backdoor (CVE-2026-159651) was an ordinary-looking packaging patch nobody questioned for a year.
+
+### Technical Details
+- The new recipe is put together in a temporary folder, Kiro patches included, and compared with the package dir. Our own patches never show up as changes, and the
+  package dir is only written after the yes. A Kiro patch that no longer fits now leaves the package dir untouched.
+- Control characters in a recipe are shown as `?`, so terminal codes cannot hide a line. A change in `.SRCINFO` alone does not ask.
+- `--check` shows the changed lines too, without asking, and now notices changes in companion files, not only in the PKGBUILD.
+- Limit: it shows the recipe, not the upstream source code the recipe downloads.
+- Tested: `--check` against the real AUR (10 packages, no differences), and unchanged, no terminal, no, scanner stop, yes and broken patch on a small test package.
+
+### Files Modified
+- `aur-sync.sh`, `CLAUDE.md`
+
 ## 2026.12.31
 
 ### What Changed

@@ -24,13 +24,20 @@ set -euo pipefail
 #   diff is the staleness itself, and replaying it would revert the very
 #   update the sync just pulled in.
 #
-#   Run with --check to report what would change without writing.
+#   Nothing new lands unseen: when a recipe changed, the script shows the
+#   changed lines and the kiro-aur-check findings, and asks. Without a yes
+#   (or without a terminal) the package keeps the recipe it had.
+#
+#   Run with --check to report what would change without writing or asking.
 #
 # Why:
 #   Nothing in the old flow ever looked at upstream. Fixed-version
 #   packages went stale in place (lastpass sat 4 releases behind) and
 #   VCS packages never rebuilt, because the local PKGBUILD literals
 #   they were compared against never changed.
+#   The review is there because we sign and ship what comes in here: the
+#   Debian anacron backdoor (CVE-2026-159651) was an ordinary-looking
+#   packaging patch that nobody questioned for a year.
 #####################################################################
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -114,6 +121,13 @@ AUR_BASE="https://aur.archlinux.org"
 CHECK_ONLY="false"
 FAILED_PKGS=()
 CHANGED_PKGS=()
+HELD_PKGS=()
+STAGE_DIR=""
+AUR_CHECK="/usr/local/bin/kiro-aur-check"
+
+# build.sh and our state files are ours, not AUR's -- protect them.
+OUR_FILES=(--exclude=.git --exclude=build.sh --exclude=.build-state
+    --exclude=.current-version --exclude=.previous-version)
 
 # shellcheck source=packages.conf
 source "${SCRIPT_DIR}/packages.conf"
@@ -166,74 +180,7 @@ fetch_aur_tree() {
 # -p1 patch under patches/<pkg>/ applied after the AUR tree lands.
 apply_kiro_patches() {
     local pkg="$1"
-    local dry="$2"
-    local dir="${SCRIPT_DIR}/patches/${pkg}"
-    local target="${SCRIPT_DIR}/${pkg}"
-    local p args
-
-    [[ -d "${dir}" ]] || return 0
-
-    args=(-p1 --forward -d "${target}")
-    [[ "${dry}" == "true" ]] && args+=(--dry-run)
-
-    for p in "${dir}"/*.patch; do
-        [[ -e "${p}" ]] || continue
-        if ! patch "${args[@]}" < "${p}" >/dev/null 2>&1; then
-            log_error "${pkg}: Kiro patch does not apply: $(basename "${p}")
-The AUR tree has moved under it. Resolve by hand, then update the patch."
-            return 1
-        fi
-    done
-}
-
-sync_package() {
-    local pkg="$1"
-    local cache="${CACHE_DIR}/${pkg}"
-    local target="${SCRIPT_DIR}/${pkg}"
-    local before="" after=""
-
-    fetch_aur_tree "${pkg}"
-
-    [[ -f "${target}/PKGBUILD" ]] && before="$(sha256sum "${target}/PKGBUILD" | cut -d' ' -f1)"
-
-    if [[ "${CHECK_ONLY}" == "true" ]]; then
-        # Verify the declared patches still apply to the incoming tree,
-        # without touching the package dir.
-        if ! apply_kiro_patches_against_cache "${pkg}"; then
-            FAILED_PKGS+=("${pkg}")
-            return 0
-        fi
-        if ! diff -q "${cache}/PKGBUILD" "${target}/PKGBUILD" >/dev/null 2>&1; then
-            log_info "${pkg}: AUR tree differs — would sync"
-            CHANGED_PKGS+=("${pkg}")
-        fi
-        return 0
-    fi
-
-    # build.sh and our state files are ours, not AUR's -- protect them.
-    rsync -a --delete \
-        --exclude=.git \
-        --exclude=build.sh \
-        --exclude=.build-state \
-        --exclude=.current-version \
-        --exclude=.previous-version \
-        "${cache}/" "${target}/"
-
-    if ! apply_kiro_patches "${pkg}" "false"; then
-        FAILED_PKGS+=("${pkg}")
-        echo "${pkg}: Kiro patch failed to apply" >> /tmp/failed
-        return 0
-    fi
-
-    after="$(sha256sum "${target}/PKGBUILD" | cut -d' ' -f1)"
-    [[ "${before}" != "${after}" ]] && CHANGED_PKGS+=("${pkg}")
-    return 0
-}
-
-# --check variant: test the patches against the pristine cache copy so the
-# real package dir is never written to.
-apply_kiro_patches_against_cache() {
-    local pkg="$1"
+    local target="$2"
     local dir="${SCRIPT_DIR}/patches/${pkg}"
     local p
 
@@ -241,11 +188,105 @@ apply_kiro_patches_against_cache() {
 
     for p in "${dir}"/*.patch; do
         [[ -e "${p}" ]] || continue
-        if ! patch -p1 --forward --dry-run -d "${CACHE_DIR}/${pkg}" < "${p}" >/dev/null 2>&1; then
-            log_error "${pkg}: Kiro patch would not apply: $(basename "${p}")"
+        if ! patch -p1 --forward --no-backup-if-mismatch -d "${target}" < "${p}" >/dev/null 2>&1; then
+            log_error "${pkg}: Kiro patch does not apply: $(basename "${p}")
+The AUR tree has moved under it. Resolve by hand, then update the patch."
             return 1
         fi
     done
+}
+
+# What would change in the package dir. .SRCINFO is left out: it only repeats
+# the PKGBUILD. Control characters become '?', so that a recipe cannot hide
+# lines from the reader with terminal escape codes.
+recipe_diff() {
+    local target="$1"
+    local stage="$2"
+    local rc=0
+
+    diff -ruN --no-dereference --exclude=.SRCINFO "${OUR_FILES[@]}" \
+        "${target}" "${stage}" > "${STAGE_DIR}/recipe.diff" || rc=$?
+    if [[ "${rc}" -gt 1 ]]; then
+        log_error "Could not compare ${target} with the AUR"
+        return 1
+    fi
+    LC_ALL=C tr '\000-\010\013-\037\177' '?' < "${STAGE_DIR}/recipe.diff"
+}
+
+show_diff() {
+    awk -v red="${RED}" -v green="${GREEN}" -v cyan="${CYAN}" -v reset="${RESET}" '
+        /^(diff|---|\+\+\+|@@)/ { print cyan $0 reset; next }
+        /^\+/ { print green $0 reset; next }
+        /^-/  { print red $0 reset; next }
+        { print }
+    ' <<< "$1"
+}
+
+# Show the changes and the scanner's findings, then ask. Returns 1 for
+# anything but a clear yes.
+review_recipe() {
+    local pkg="$1"
+    local stage="$2"
+    local changes="$3"
+    local answer=""
+
+    log_warn "${pkg}: the AUR recipe changed. Read the lines below."
+    show_diff "${changes}"
+
+    if [[ ! -x "${AUR_CHECK}" || ! -x /usr/bin/cachyos-pi-scan ]]; then
+        log_warn "${pkg}: kiro-aur-check or cachyos-pi-scan is missing, so only the lines above were shown"
+    elif ! PKGBASE="${pkg}" "${AUR_CHECK}" "${stage}"; then
+        return 1
+    fi
+
+    if ! { : < /dev/tty; } 2>/dev/null; then
+        log_warn "${pkg}: no terminal to ask on"
+        return 1
+    fi
+    printf '%s ' "${YELLOW}Use this new recipe for ${pkg}? [y/N]${RESET}" > /dev/tty
+    read -r answer < /dev/tty || answer=""
+    [[ "${answer}" == [yY] ]]
+}
+
+# The new recipe is put together in a temporary folder, Kiro patches
+# included, so the package dir is only written after the review.
+sync_package() {
+    local pkg="$1"
+    local target="${SCRIPT_DIR}/${pkg}"
+    local stage="${STAGE_DIR}/${pkg}"
+    local changes
+
+    fetch_aur_tree "${pkg}"
+    mkdir -p "${stage}"
+    rsync -a "${OUR_FILES[@]}" "${CACHE_DIR}/${pkg}/" "${stage}/"
+
+    if ! apply_kiro_patches "${pkg}" "${stage}"; then
+        FAILED_PKGS+=("${pkg}")
+        [[ "${CHECK_ONLY}" == "true" ]] || echo "${pkg}: Kiro patch failed to apply" >> /tmp/failed
+        return 0
+    fi
+
+    changes="$(recipe_diff "${target}" "${stage}")"
+
+    if [[ "${CHECK_ONLY}" == "true" ]]; then
+        if [[ -n "${changes}" ]]; then
+            log_info "${pkg}: AUR recipe differs — would ask, then sync"
+            show_diff "${changes}"
+            CHANGED_PKGS+=("${pkg}")
+        fi
+        return 0
+    fi
+
+    if [[ -n "${changes}" ]]; then
+        if ! review_recipe "${pkg}" "${stage}" "${changes}"; then
+            log_warn "${pkg}: new recipe not used, the package keeps the one it had"
+            HELD_PKGS+=("${pkg}")
+            return 0
+        fi
+        CHANGED_PKGS+=("${pkg}")
+    fi
+
+    rsync -a --delete "${OUR_FILES[@]}" "${stage}/" "${target}/"
 }
 
 sync_all() {
@@ -284,10 +325,20 @@ report() {
     log_section "AUR sync summary"
 
     if [[ "${#CHANGED_PKGS[@]}" -gt 0 ]]; then
-        echo "${GREEN}Synced:${RESET}"
+        if [[ "${CHECK_ONLY}" == "true" ]]; then
+            echo "${GREEN}Would sync:${RESET}"
+        else
+            echo "${GREEN}Synced:${RESET}"
+        fi
         printf '  %s\n' "${CHANGED_PKGS[@]}"
     else
         echo "Nothing synced."
+    fi
+
+    if [[ "${#HELD_PKGS[@]}" -gt 0 ]]; then
+        echo
+        echo "${YELLOW}New recipe not used, old one kept (run again to review):${RESET}"
+        printf '  %s\n' "${HELD_PKGS[@]}"
     fi
 
     if [[ "${#FAILED_PKGS[@]}" -gt 0 ]]; then
@@ -304,6 +355,8 @@ report() {
 main() {
     parse_args "$@"
     mkdir -p "${CACHE_DIR}"
+    STAGE_DIR="$(mktemp -d)"
+    trap 'rm -rf "${STAGE_DIR}"' EXIT
     validate_classification
     sync_all
     report

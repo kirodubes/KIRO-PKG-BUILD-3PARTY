@@ -44,6 +44,12 @@ Flags: `--check` (report only, never mutates), `--no-chroot-update` (the full ru
 
 Downstream patches are **explicit** `-p1` patches under `patches/<pkg>/`, re-applied after each sync. They are never inferred by diffing against the AUR: for a package that is merely stale, that diff *is* the staleness, and replaying it would revert the update just pulled in. Today: `wlroots0.18` (`werror=false`) and `caelestia-shell` (`quickshell` from extra instead of `quickshell-git`). A patch that changes metadata but not the version needs the package's `.build-state` deleted, or `build.sh` sees no version change and skips the rebuild.
 
+## Recipe review (`aur-sync.sh`)
+
+A changed AUR recipe is shown (diff + `kiro-aur-check`) and needs a `y` on the terminal. No yes or no terminal = the old recipe
+stays, the package is listed under "New recipe not used", and the run goes on. So a run without a terminal never brings in a
+new AUR version: use a real terminal window for that, and never pipe a `y` into it.
+
 ## Hyprland plugins (rebuild on every Hyprland update)
 
 `hyprglass` and `hypr-dynamic-cursors` are compiled against the exact Hyprland they load into. On every Hyprland
